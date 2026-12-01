@@ -43,6 +43,7 @@ class UrlNormalizationTest extends PHPUnit\Framework\TestCase {
 			array( '//cdn.example.org/file.pdf', 'https://example.com/post/', 'https://cdn.example.org/file.pdf' ),
 			array( '//cdn.example.org/file.pdf', 'http://example.com/post/', 'http://cdn.example.org/file.pdf' ),
 			array( '//cdn.example.org/file.pdf', null, '//cdn.example.org/file.pdf' ),
+			array( 'localhost:8080/path', 'https://example.com/post/', 'localhost:8080/path' ),
 		);
 	}
 }

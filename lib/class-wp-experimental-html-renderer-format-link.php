@@ -44,7 +44,7 @@ class WP_Experimental_HTML_Renderer_Format_Link extends WP_Experimental_HTML_Ren
 
 		$parts = \parse_url( $url );
 
-		if ( isset( $parts['host'] ) && ! isset( $parts['scheme'] ) ) {
+		if ( isset( $parts['host'] ) && \str_starts_with( $url, '//' ) ) {
 			$base_scheme = \parse_url( $base_url, PHP_URL_SCHEME );
 
 			return \is_string( $base_scheme ) ? "{$base_scheme}:{$url}" : $url;
