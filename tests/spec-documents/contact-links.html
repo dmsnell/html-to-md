@@ -1,0 +1,40 @@
+<section id="preserves email links with a base URL">
+<meta name="base-url" content="https://example.com/post/">
+<pre><p><a href="mailto:editor@example.com">Email</a></p></pre>
+<script type="text/x-markdown">[Email](mailto:editor@example.com)</script>
+</section>
+
+<section id="preserves email links with a subject">
+<meta name="base-url" content="https://example.com/post/">
+<pre><p><a href="mailto:editor@example.com?subject=Hello&amp;body=Hi">Email</a></p></pre>
+<script type="text/x-markdown">[Email](mailto:editor@example.com?subject=Hello&body=Hi)</script>
+</section>
+
+<section id="preserves telephone links with a base URL">
+<meta name="base-url" content="https://example.com/post/">
+<pre><p><a href="tel:7478856289">Call</a></p></pre>
+<script type="text/x-markdown">[Call](tel:7478856289)</script>
+</section>
+
+<section id="preserves international telephone links">
+<meta name="base-url" content="https://example.com/post/">
+<pre><p><a href="tel:+15550102030">Call</a></p></pre>
+<script type="text/x-markdown">[Call](tel:+15550102030)</script>
+</section>
+
+<section id="preserves contact links without a base URL">
+<pre><p><a href="mailto:editor@example.com">Email</a> or <a href="tel:+15550102030">call</a>.</p></pre>
+<script type="text/x-markdown">[Email](mailto:editor@example.com) or [call](tel:+15550102030).</script>
+</section>
+
+<section id="preserves uppercase contact schemes">
+<meta name="base-url" content="https://example.com/post/">
+<pre><p><a href="MAILTO:editor@example.com">Email</a> or <a href="TEL:+15550102030">call</a>.</p></pre>
+<script type="text/x-markdown">[Email](MAILTO:editor@example.com) or [call](TEL:+15550102030).</script>
+</section>
+
+<section id="omits unsupported link schemes">
+<meta name="base-url" content="https://example.com/post/">
+<pre><p><a href="javascript:alert(1)">Script</a> or <a href="data:text/plain,hello">data</a>.</p></pre>
+<script type="text/x-markdown">Script or data.</script>
+</section>

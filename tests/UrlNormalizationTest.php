@@ -34,6 +34,15 @@ class UrlNormalizationTest extends PHPUnit\Framework\TestCase {
 			array( 'test.html', 'https://example.com/', 'https://example.com/test.html' ),
 			array( 'test.html', 'https://example.com/bears/', 'https://example.com/bears/test.html' ),
 
+			array( 'mailto:editor@example.com', 'https://example.com/post/', 'mailto:editor@example.com' ),
+			array( 'mailto:editor@example.com?subject=Hello', 'https://example.com/post/', 'mailto:editor@example.com?subject=Hello' ),
+			array( 'tel:7478856289', 'https://example.com/post/', 'tel:7478856289' ),
+			array( 'tel:+15550102030', 'https://example.com/post/', 'tel:+15550102030' ),
+			array( 'MAILTO:editor@example.com', 'https://example.com/post/', 'MAILTO:editor@example.com' ),
+			array( 'TEL:+15550102030', 'https://example.com/post/', 'TEL:+15550102030' ),
+			array( 'https://other.example.com/page', 'https://example.com/post/', 'https://other.example.com/page' ),
+			array( '//other.example.com/page', 'https://example.com/post/', '//other.example.com/page' ),
+
 			array( '?q=books', null, '?q=books' ),
 			array( '?q=books', 'http://open-archive.localdomain/search', 'http://open-archive.localdomain/search?q=books' ),
 
