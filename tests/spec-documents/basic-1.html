@@ -101,6 +101,20 @@ Three</script>
 </script>
 </section>
 
+<section id="nested pre elements share the outer code fence">
+<pre><pre><code class="language-php">first
+<pre>  nested <pre>deep</pre> text</pre>
+last</code></pre><p>After</p></pre>
+<script type="text/x-markdown">
+    ```php
+    first
+      nested deep text
+    last
+    ```
+
+After</script>
+</section>
+
 <section id="p pre p pre">
 <pre><p>Before
  Pre</p><pre>In

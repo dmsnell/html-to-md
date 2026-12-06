@@ -268,6 +268,13 @@ class WP_Experimental_HTML_Renderer {
 					break;
 
 				case 'PRE':
+					$previous_depth       = $this->depths['PRE'];
+					$this->depths['PRE'] += $is_closer ? -1 : 1;
+					// Nested PRE elements share the outer code block and its text buffer.
+					if ( $previous_depth > 0 && $this->depths['PRE'] > 0 ) {
+						break;
+					}
+
 					$this->close_a_paragraph();
 					if ( $is_closer ) {
 						$this->flush_block();
@@ -275,7 +282,6 @@ class WP_Experimental_HTML_Renderer {
 						$this->enter_block( new WP_Experimental_HTML_Renderer_Block_Code() );
 						$this->innermost_block()->infer_language( $p );
 					}
-					$this->depths['PRE'] += $is_closer ? -1 : 1;
 					break;
 
 				case 'OL':
