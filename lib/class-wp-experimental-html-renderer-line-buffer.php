@@ -140,7 +140,7 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 		$offsets      = $this->format_offsets;
 		$indices      = $this->format_indices;
 		$formats      = $this->formats;
-		$sole_image   = 1 === $this->image_count && ! $this->contains_non_whitespace;
+		$sole_image   = $this->is_sole_image();
 		$was_at       = 0;
 		$buffer       = '';
 		$length       = \strlen( $this->buffer );
@@ -261,6 +261,11 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 		}
 
 		return \rtrim( $buffer, " \t\f\r\n" );
+	}
+
+	/** A single image may still be enclosed in a link or other format. */
+	public function is_sole_image(): bool {
+		return 1 === $this->image_count && ! $this->contains_non_whitespace;
 	}
 
 	public function is_empty(): bool {
