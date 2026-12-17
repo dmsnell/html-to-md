@@ -1,0 +1,99 @@
+<section id="atomic link with nested formatting">
+<meta name="soft-line-wrap" content="7">
+<pre><p>Read <a href="https://example.org/doc">the <strong>docs</strong></a>.</p></pre>
+<script type="text/x-markdown">
+Read [the **docs**](https://example.org/doc).</script>
+</section>
+
+<section id="format enclosing an oversized link">
+<meta name="soft-line-wrap" content="2">
+<pre><strong><a href="https://example.org">Link</a></strong></pre>
+<script type="text/x-markdown">
+**[Link](https://example.org)**</script>
+</section>
+
+<section id="adjacent atomic links">
+<meta name="soft-line-wrap" content="4">
+<pre><a href="https://a.example">A</a><a href="https://b.example">B</a></pre>
+<script type="text/x-markdown">
+[A](https://a.example)
+[B](https://b.example)</script>
+</section>
+
+<section id="delimiters stay with multibyte text">
+<meta name="soft-line-wrap" content="2">
+<pre><b>猫</b> <em>犬</em></pre>
+<script type="text/x-markdown">
+**猫**
+_犬_</script>
+</section>
+
+<section id="nested escaping in an atomic link">
+<meta name="soft-line-wrap" content="4">
+<pre><a href="https://example.org"><b>二*</b> <i>one_two</i></a></pre>
+<script type="text/x-markdown">
+[**二\*** _one\_two_](https://example.org)</script>
+</section>
+
+<section id="link containing a flag tag sequence">
+<meta name="soft-line-wrap" content="8">
+<pre><a href="https://example.org/scotland">Scotland 🏴󠁧󠁢󠁳󠁣󠁴󠁿</a></pre>
+<script type="text/x-markdown">
+[Scotland 🏴󠁧󠁢󠁳󠁣󠁴󠁿](https://example.org/scotland)</script>
+</section>
+
+<section id="literal Unicode tags survive wrapping">
+<pre><p>Before&#xE0001;during&#xE007F;after</p></pre>
+<script type="text/x-markdown">
+Before󠀁during󠁿after</script>
+</section>
+
+<section id="escape stays with underscore at soft limit">
+<meta name="soft-line-wrap" content="2">
+<pre><em>x_y</em></pre>
+<script type="text/x-markdown">
+_x\_y_</script>
+</section>
+
+<section id="blank lines keep ordered markers in continuation text">
+<meta name="soft-line-wrap" content="5">
+<pre><p>first<br><br><b>second</b><br>3. last</p></pre>
+<script type="text/x-markdown">
+first
+
+**second**
+3\. last</script>
+</section>
+
+<section id="leading break still protects the first visible marker">
+<pre><p><br>1. start<br><br>2. continue</p></pre>
+<script type="text/x-markdown">
+1\. start
+
+2\. continue</script>
+</section>
+
+<section id="shared emphasis uses its final boundary">
+<pre><p><em>a*b</em><i>cd</i>s</p></pre>
+<script type="text/x-markdown">
+*a\*bcd*s</script>
+</section>
+
+<section id="nested emphasis leaves its nonbreaking space in bold">
+<pre><p><b><em>end&nbsp;</em>next</b></p></pre>
+<script type="text/x-markdown">
+**_end_ next**</script>
+</section>
+
+<section id="literal code and formatting in a single link">
+<pre><p><a href="https://e.test"><b>A*<em>B_C</em> D*</b><code>e<img src=x alt="F`G"></code><code>h</code></a></p></pre>
+<script type="text/x-markdown">
+[**A\*_B\_C_ D\***``e⌊F`G⌉h``](https://e.test)</script>
+</section>
+
+<section id="nested emphasis leaves its break in bold">
+<pre><p><b>x<em>y<br></em>z</b></p></pre>
+<script type="text/x-markdown">
+**x*y*
+z**</script>
+</section>

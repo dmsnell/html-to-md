@@ -1,0 +1,257 @@
+<section id="round 1 formatting boundary preserves a word">
+<meta name="soft-line-wrap" content="3">
+<pre>pre<b>fix</b></pre>
+<script type="text/x-markdown">
+pre**fix**</script>
+</section>
+
+<section id="round 2 soft wrapping does not create a hard break">
+<meta name="soft-line-wrap" content="7">
+<pre><b>foo</b> <i></i> next</pre>
+<script type="text/x-markdown">
+**foo**
+next</script>
+</section>
+
+<section id="round 3 explicit break at soft limit stays one break">
+<meta name="soft-line-wrap" content="5">
+<pre>hello<br><strong>!</strong></pre>
+<script type="text/x-markdown">
+hello
+**!**</script>
+</section>
+
+<section id="two deliberate breaks">
+<meta name="soft-line-wrap" content="5">
+<pre>hello<br><br>there</pre>
+<script type="text/x-markdown">
+hello
+
+there</script>
+</section>
+
+<section id="round 4 inline code remains intact beyond soft limit">
+<meta name="soft-line-wrap" content="8">
+<pre><code>foo.bar+baz()</code></pre>
+<script type="text/x-markdown">
+`foo.bar+baz()`</script>
+</section>
+
+<section id="round 5 inline code chooses a longer delimiter">
+<meta name="soft-line-wrap" content="4">
+<pre><code>a`b</code></pre>
+<script type="text/x-markdown">
+``a`b``</script>
+</section>
+
+<section id="code isolates nested syntax and backticks">
+<pre><code>`a<b>*</b>\b`</code></pre>
+<script type="text/x-markdown">
+`` `a*\b` ``</script>
+</section>
+
+<section id="round 6 nested formats escape only their literal content">
+<meta name="soft-line-wrap" content="80">
+<pre><b><em>a*b_c</em></b></pre>
+<script type="text/x-markdown">
+**_a\*b\_c_**</script>
+</section>
+
+<section id="round 7 intraword emphasis preserves formatting and continuity">
+<meta name="soft-line-wrap" content="5">
+<pre><i>word</i>s</pre>
+<script type="text/x-markdown">
+*word*s</script>
+</section>
+
+<section id="round 8 generated escape stays inside the word">
+<meta name="soft-line-wrap" content="3">
+<pre><b>ab*cd</b></pre>
+<script type="text/x-markdown">
+**ab\*cd**</script>
+</section>
+
+<section id="avatar block keeps a nonbreaking separator">
+<pre><b>Publish&nbsp;</b>button.</pre>
+<script type="text/x-markdown">
+**Publish** button.</script>
+</section>
+
+<section id="write posts label before break">
+<pre><em>Preview Button<br></em>Allows</pre>
+<script type="text/x-markdown">
+_Preview Button_
+Allows</script>
+</section>
+
+<section id="round 9 completed siblings preserve punctuation and escape scopes">
+<meta name="soft-line-wrap" content="80">
+<pre><b>one*</b>, <em>two_</em>.</pre>
+<script type="text/x-markdown">
+**one\***, _two\__.</script>
+</section>
+
+<section id="round 10 repeated strong preserves a fragmented word">
+<meta name="soft-line-wrap" content="3">
+<pre><strong>pre<b>f</b>ix</strong></pre>
+<script type="text/x-markdown">
+**prefix**</script>
+</section>
+
+<section id="repeat styles preserve escape scopes">
+<pre><b>a<strong>*</strong>b*</b> * <q>a<q>b</q></q></pre>
+<script type="text/x-markdown">
+**a\*b\*** * “a‘b’”</script>
+</section>
+
+<section id="round 11 inline code retains embedded image alternative text">
+<meta name="soft-line-wrap" content="4">
+<pre><code>one<img src="x" alt="X">two</code></pre>
+<script type="text/x-markdown">
+`one⌊X⌉two`</script>
+</section>
+
+<section id="image descriptions participate in code delimiter selection">
+<pre><code>a<img src="/x" alt="a`b"><img src="/x" alt=""><img src="/y" alt="c">z</code></pre>
+<script type="text/x-markdown">
+``a⌊a`b⌉⌊c⌉z``</script>
+</section>
+
+
+<section id="round 12 literal quote marker after soft wrap stays text">
+<meta name="soft-line-wrap" content="4">
+<pre><p>word &gt; text</p></pre>
+<script type="text/x-markdown">
+word
+\> text</script>
+</section>
+
+
+<section id="round 13 literal heading marker after wrapping stays paragraph text">
+<meta name="soft-line-wrap" content="8">
+<pre><p>abcdefgh ### title</p></pre>
+<script type="text/x-markdown">
+abcdefgh
+\### title</script>
+</section>
+
+<section id="hashtags and oversized heading markers stay literal">
+<pre><p>#tag</p><p>####### seven</p><h2>Heading</h2></pre>
+<script type="text/x-markdown">
+#tag
+
+####### seven
+
+## Heading
+</script>
+</section>
+
+
+<section id="round 14 literal bullet exposed by wrapping stays text">
+<meta name="soft-line-wrap" content="8">
+<pre><p>abcdefgh - item</p></pre>
+<script type="text/x-markdown">
+abcdefgh
+\- item</script>
+</section>
+
+
+<section id="round 15 wrapped ordered marker remains paragraph text">
+<meta name="soft-line-wrap" content="8">
+<pre><p>abcdefgh 1. item</p></pre>
+<script type="text/x-markdown">
+abcdefgh
+1\. item</script>
+</section>
+
+<section id="keyboard shortcut remains strong across a literal plus at line start">
+<meta name="soft-line-wrap" content="13">
+<pre><strong>Shift + Alt + H</strong></pre>
+<script type="text/x-markdown">
+**Shift + Alt
+\+ H**</script>
+</section>
+
+<section id="ordered delimiters have at most nine digits">
+<pre><p>2. Step<br>123456789) test<br>1234567890. test<br>1.5</p></pre>
+<script type="text/x-markdown">
+2. Step
+123456789\) test
+1234567890. test
+1.5</script>
+</section>
+
+
+<section id="round 16 literal underline stays text while an HR remains structural">
+<pre><p>Label<br>---</p><hr><p>After</p></pre>
+<script type="text/x-markdown">
+Label
+\---
+
+---
+
+After</script>
+</section>
+
+
+<section id="round 17 literal fence protection preserves triple tick inline code">
+<pre><p>```example</p><p><code>a``b</code></p></pre>
+<script type="text/x-markdown">
+\```example
+
+```a``b```</script>
+</section>
+
+<section id="fence markers following a break remain paragraph text">
+<pre><p>Before<br>~~~php<br>```php</p></pre>
+<script type="text/x-markdown">
+Before
+\~~~php
+\```php</script>
+</section>
+
+
+<section id="round 18 adjacent equivalent strong scopes share delimiters">
+<meta name="soft-line-wrap" content="80">
+<pre><b>a*</b><strong>b*</strong></pre>
+<script type="text/x-markdown">
+**a\*b\***</script>
+</section>
+
+<section id="adjacent emphasis joins within but not across link labels">
+<pre><a href="https://example.org"><i>a</i><em>b</em></a> <i>c</i> <em>d</em></pre>
+<script type="text/x-markdown">
+[_ab_](https://example.org) _c_ _d_</script>
+</section>
+
+
+<section id="round 19 adjacent code chooses delimiters after joining literals">
+<meta name="soft-line-wrap" content="6">
+<pre><code>a`</code><code>`b</code></pre>
+<script type="text/x-markdown">
+```a``b```</script>
+</section>
+
+<section id="adjacent code spans retain inline alternatives and leave spaced spans separate">
+<pre><code>a<img src="x" alt="X"></code><code>b</code> <code>c</code></pre>
+<script type="text/x-markdown">
+`a⌊X⌉b` `c`</script>
+</section>
+
+<section id="round 20 ASCII width shortcut preserves mixed ideograph wrapping">
+<meta name="soft-line-wrap" content="5">
+<pre><p>abc 猫犬 def</p></pre>
+<script type="text/x-markdown">
+abc 猫
+犬 def</script>
+</section>
+
+
+<section id="round 21 ASCII fast wrapping keeps punctuation inside words">
+<meta name="soft-line-wrap" content="7">
+<pre><p>one.two three-four five</p></pre>
+<script type="text/x-markdown">
+one.two
+three-four
+five</script>
+</section>

@@ -1,0 +1,30 @@
+<section id="soft wrapping keeps the space after a literal backslash">
+<meta name="soft-line-wrap" content="5">
+<pre><p>ab \ cd ef</p></pre>
+<script type="text/x-markdown">
+ab \ cd
+ef</script>
+</section>
+
+<section id="soft wrapping skips consecutive unsafe spaces">
+<meta name="soft-line-wrap" content="5">
+<pre><p>ab \ cd\ ef gh</p></pre>
+<script type="text/x-markdown">
+ab \ cd\ ef
+gh</script>
+</section>
+
+<section id="soft wrapping after code keeps a literal backslash">
+<meta name="soft-line-wrap" content="5">
+<pre><p><code>x</code>\ abc</p></pre>
+<script type="text/x-markdown">
+`x`\ abc</script>
+</section>
+
+<section id="soft wrapping can follow paired backslashes">
+<meta name="soft-line-wrap" content="6">
+<pre><p>ab \\ cd ef</p></pre>
+<script type="text/x-markdown">
+ab \\
+cd ef</script>
+</section>

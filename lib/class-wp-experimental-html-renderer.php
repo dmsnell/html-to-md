@@ -197,21 +197,22 @@ class WP_Experimental_HTML_Renderer {
 
 					break;
 
-				/*
-				 * For simplicity’s sake, adding a thematic break is considered
-				 * equivalent here to adding a new paragraph whose contents is
-				 * the break syntax. Note that this syntax can be quite colorful
-				 * and there are other options, but three dashes are very popular
-				 * forms of the break, so will likely be among the most familiar.
-				 */
 				case 'HR':
 					$this->close_a_paragraph();
-					$break = new WP_Experimental_HTML_Renderer_Block_Paragraph();
-					$this->line_buffer = new WP_Experimental_HTML_Renderer_Line_Buffer();
-					$this->line_buffer->append_text( '---' );
-					$break->append_line( $this->line_buffer );
+					$break  = new WP_Experimental_HTML_Renderer_Block_Thematic_Break();
+					$parent = $this->innermost_block();
+
+					// Invalid nesting inside a heading or PRE can only represent literal text.
+					if ( $parent instanceof WP_Experimental_HTML_Renderer_Block_ATX || $parent instanceof WP_Experimental_HTML_Renderer_Block_Code ) {
+						$literal = new WP_Experimental_HTML_Renderer_Line_Buffer();
+						$literal->append_text( $break->flush( $this->options ) );
+						$parent->append_line( $literal );
+						break;
+					}
+
+					// HR is void. Attach it to its parent immediately.
 					$this->enter_block( $break );
-					$this->close_a_paragraph();
+					$this->flush_block();
 					break;
 
 				case 'IMG':

@@ -1,0 +1,103 @@
+<section id="syntax mode nested delimiters">
+<meta name="display-mode" content="syntax">
+<pre><b><em>a*b_c</em></b> <s>x~y</s></pre>
+<script type="text/x-markdown">
+**_a\*b\_c_** ~~x\~y~~</script>
+</section>
+
+<section id="presentation mode nested delimiters">
+<meta name="display-mode" content="presentation">
+<pre><b><em>a*b_c</em></b> <s>x~y</s></pre>
+<script type="text/x-markdown">
+**_a＊b＿c_** ~~x～y~~</script>
+</section>
+
+<section id="syntax mode heading">
+<meta name="display-mode" content="syntax">
+<pre><h2><em>x_y</em></h2></pre>
+<script type="text/x-markdown">
+## _x\_y_
+</script>
+</section>
+
+<section id="presentation mode heading">
+<meta name="display-mode" content="presentation">
+<pre><h2><em>x_y</em></h2></pre>
+<script type="text/x-markdown">
+## _x＿y_
+</script>
+</section>
+
+<section id="syntax mode intraword emphasis">
+<meta name="display-mode" content="syntax">
+<pre><i>a*b</i>s</pre>
+<script type="text/x-markdown">
+*a\*b*s</script>
+</section>
+
+<section id="presentation mode intraword emphasis">
+<meta name="display-mode" content="presentation">
+<pre><i>a*b</i>s</pre>
+<script type="text/x-markdown">
+*a＊b*s</script>
+</section>
+
+<section id="syntax mode link label">
+<meta name="display-mode" content="syntax">
+<pre><strong><a href="https://example.org/x*y">a*b</a></strong></pre>
+<script type="text/x-markdown">
+**[a\*b](https://example.org/x*y)**</script>
+</section>
+
+<section id="presentation mode link label">
+<meta name="display-mode" content="presentation">
+<pre><strong><a href="https://example.org/x*y">a*b</a></strong></pre>
+<script type="text/x-markdown">
+**[a＊b](https://example.org/x*y)**</script>
+</section>
+
+<section id="syntax mode repeated styles and code">
+<meta name="display-mode" content="syntax">
+<pre><b>a<strong>*</strong>b*</b> * <b><code>*_~</code></b></pre>
+<script type="text/x-markdown">
+**a\*b\*** * **`*_~`**</script>
+</section>
+
+<section id="presentation mode repeated styles and code">
+<meta name="display-mode" content="presentation">
+<pre><b>a<strong>*</strong>b*</b> * <b><code>*_~</code></b></pre>
+<script type="text/x-markdown">
+**a＊b＊** * **`*_~`**</script>
+</section>
+
+<section id="syntax mode image metadata">
+<meta name="display-mode" content="syntax">
+<pre><b><img src="https://example.org/i*.png" alt="a*b" title="c*d"></b></pre>
+<script type="text/x-markdown">
+**![a*b](https://example.org/i*.png "c*d")**</script>
+</section>
+
+<section id="presentation mode image metadata">
+<meta name="display-mode" content="presentation">
+<pre><b><img src="https://example.org/i*.png" alt="a*b" title="c*d"></b></pre>
+<script type="text/x-markdown">
+**![a*b](https://example.org/i*.png "c*d")**</script>
+</section>
+
+<section id="syntax mode wrap boundary">
+<meta name="display-mode" content="syntax">
+<meta name="soft-line-wrap" content="9">
+<pre><b>a*b</b> next</pre>
+<script type="text/x-markdown">
+**a\*b**
+next</script>
+</section>
+
+<section id="presentation mode wrap boundary">
+<meta name="display-mode" content="presentation">
+<meta name="soft-line-wrap" content="9">
+<pre><b>a*b</b> next</pre>
+<script type="text/x-markdown">
+**a＊b**
+next</script>
+</section>

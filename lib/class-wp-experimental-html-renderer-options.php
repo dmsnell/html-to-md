@@ -36,8 +36,9 @@ class WP_Experimental_HTML_Renderer_Options {
 	public array $indent = array();
 
 	/**
-	 * The output rendering target is either for visual consumption or
-	 * to produce a syntactically-valid Markdown document.
+	 * Use 'syntax' for Markdown parsing or 'presentation' for direct reading.
+	 * Within inline formats, presentation replaces conflicting punctuation
+	 * with fullwidth characters where syntax would use backslash escapes.
 	 *
 	 * @var 'syntax'|'presentation'
 	 */

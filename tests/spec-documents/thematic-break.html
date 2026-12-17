@@ -1,0 +1,75 @@
+<section id="standalone thematic break">
+<meta name="soft-line-wrap" content="1">
+<pre><hr></pre>
+<script type="text/x-markdown">
+---</script>
+</section>
+
+<section id="consecutive and boundary thematic breaks">
+<pre><hr><hr>Between<hr></pre>
+<script type="text/x-markdown">
+---
+
+---
+
+Between
+
+---</script>
+</section>
+
+<section id="thematic break across strong text">
+<pre><strong>Before<hr>After</strong></pre>
+<script type="text/x-markdown">
+**Before**
+
+---
+
+**After**</script>
+</section>
+
+<section id="quoted thematic break">
+<pre><blockquote><p>Before</p><hr><p>After</p></blockquote></pre>
+<script type="text/x-markdown">
+> Before
+>
+> ---
+> After</script>
+</section>
+
+<section id="nested quoted thematic break">
+<pre><blockquote><blockquote>Before<hr>After</blockquote></blockquote></pre>
+<script type="text/x-markdown">
+> > Before
+> >
+> > ---
+> > After</script>
+</section>
+
+<section id="leading quoted thematic break">
+<pre><blockquote><hr>After</blockquote></pre>
+<script type="text/x-markdown">
+> ---
+> After</script>
+</section>
+
+<section id="thematic break in a list">
+<pre><ul><li><hr></li></ul></pre>
+<script type="text/x-markdown">
+ * ---</script>
+</section>
+
+<section id="invalid thematic break inside a heading">
+<pre><h2><hr></h2></pre>
+<script type="text/x-markdown">
+## ---
+</script>
+</section>
+
+<section id="invalid thematic break inside preformatted content">
+<pre><pre><hr></pre></pre>
+<script type="text/x-markdown">
+    ```
+    ---
+    ```
+</script>
+</section>

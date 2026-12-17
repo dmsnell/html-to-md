@@ -2,6 +2,8 @@
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use WordPress\Experiments\HtmlToMarkdown\WP_Experimental_HTML_Renderer_Format_Generic;
+use WordPress\Experiments\HtmlToMarkdown\WP_Experimental_HTML_Renderer_Format_Link;
 use WordPress\Experiments\HtmlToMarkdown\WP_Experimental_HTML_Renderer_Line_Buffer;
 use WordPress\Experiments\HtmlToMarkdown\WP_Experimental_HTML_Renderer_Options;
 
@@ -12,7 +14,7 @@ class TextArrivalTest extends TestCase {
 		$line->release_format();
 		$line->append_text( ' and after' );
 
-		$this->assertSame( 'Before and after', $line->flush( new WP_Experimental_HTML_Renderer_Options() ) );
+		$this->assertSame( 'Before and after', $line->flush( new WP_Experimental_HTML_Renderer_Options(), allow_wrapping: false ) );
 	}
 
 	#[DataProvider( 'examples' )]
@@ -59,6 +61,42 @@ class TextArrivalTest extends TestCase {
 	public function test_deeply_nested_formats(): void {
 		$html = str_repeat( '<b>', 90 ) . 'word' . str_repeat( '</b>', 90 );
 		$this->assertSame( '**word**', wp_html_to_markdown( $html ) );
+	}
+
+	public function test_many_completed_groups_inside_one_link(): void {
+		$html     = '<a href="https://example.org">' . str_repeat( '<strong>a</strong> <em>b</em> ', 1000 ) . '</a>';
+		$expected = '[' . rtrim( str_repeat( '**a** _b_ ', 1000 ) ) . '](https://example.org)';
+		$this->assertSame( $expected, wp_html_to_markdown( $html ) );
+	}
+
+	public function test_many_completed_links_in_one_code_span(): void {
+		$html     = '<code>' . str_repeat( 'x<a href="https://example.org">y</a>', 1000 ) . 'z</code>';
+		$expected = str_repeat( '`x`[`y`](https://example.org)', 1000 ) . '`z`';
+		$this->assertSame( $expected, wp_html_to_markdown( $html ) );
+	}
+
+	public function test_flush_preserves_an_open_link_inside_code(): void {
+		$line    = new WP_Experimental_HTML_Renderer_Line_Buffer();
+		$options = new WP_Experimental_HTML_Renderer_Options();
+		$line->require_format( new WP_Experimental_HTML_Renderer_Format_Generic( 'monospacing' ) );
+		$line->require_format( new WP_Experimental_HTML_Renderer_Format_Link( 'https://example.org' ) );
+		$line->append_text( 'one' );
+		$this->assertSame( '[`one`](https://example.org)', $line->flush( $options, allow_wrapping: false ) );
+		$line->release_format();
+		$line->append_text( 'two' );
+		$line->release_format();
+		$this->assertSame( '[`one`](https://example.org)`two`', $line->flush( $options, allow_wrapping: false ) );
+	}
+
+	public function test_flush_preserves_a_still_open_link(): void {
+		$line    = new WP_Experimental_HTML_Renderer_Line_Buffer();
+		$options = new WP_Experimental_HTML_Renderer_Options();
+		$line->require_format( new WP_Experimental_HTML_Renderer_Format_Link( 'https://example.org' ) );
+		$line->append_text( 'one' );
+		$this->assertSame( '[one](https://example.org)', $line->flush( $options, allow_wrapping: false ) );
+		$line->append_text( ' two' );
+		$line->release_format();
+		$this->assertSame( '[one two](https://example.org)', $line->flush( $options, allow_wrapping: false ) );
 	}
 
 	public function test_long_lived_anchor(): void {

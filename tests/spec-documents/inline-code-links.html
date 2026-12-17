@@ -1,0 +1,51 @@
+<section id="link inside inline code">
+<pre><code><a href="https://e.test">rel</a></code></pre>
+<script type="text/x-markdown">
+[`rel`](https://e.test)</script>
+</section>
+
+<section id="partial link inside inline code">
+<meta name="soft-line-wrap" content="1">
+<pre><code>x<a href="https://e.test">y</a>z</code></pre>
+<script type="text/x-markdown">
+`x`[`y`](https://e.test)`z`</script>
+</section>
+
+<section id="two links inside inline code">
+<meta name="soft-line-wrap" content="2">
+<pre><code><a href="https://one.test">first</a> + <a href="https://two.test">second</a></code></pre>
+<script type="text/x-markdown">
+[`first`](https://one.test)`  +  `[`second`](https://two.test)</script>
+</section>
+
+<section id="inline code link with image and ticks">
+<pre><code>`<a href="https://e.test"><b>x</b><img src=x alt="a``b"></a>z</code></pre>
+<script type="text/x-markdown">
+`` ` ``[```x⌊a``b⌉```](https://e.test)`z`</script>
+</section>
+
+<section id="ignored anchors stay inside code">
+<pre><code>a<a href="#ignore">b</a><a href="https://e.test"></a>c</code></pre>
+<script type="text/x-markdown">
+`abc`</script>
+</section>
+
+<section id="adjacent code joins after a link">
+<pre><code>a<a href="https://e.test">b</a>c</code><code>d</code></pre>
+<script type="text/x-markdown">
+`a`[`b`](https://e.test)`cd`</script>
+</section>
+
+<section id="adjacent links inside code">
+<meta name="soft-line-wrap" content="1">
+<pre><code><a href="https://a.test">x</a><a href="https://b.test">y</a></code></pre>
+<script type="text/x-markdown">
+[`x`](https://a.test)[`y`](https://b.test)</script>
+</section>
+
+<section id="code link in bold presentation text">
+<meta name="display-mode" content="presentation">
+<pre><b>before <code><a href="https://e.test/a*b">x*y_z</a></code> after*</b></pre>
+<script type="text/x-markdown">
+**before [`x*y_z`](https://e.test/a*b) after＊**</script>
+</section>

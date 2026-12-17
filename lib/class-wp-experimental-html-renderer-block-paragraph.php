@@ -21,11 +21,11 @@ class WP_Experimental_HTML_Renderer_Block_Paragraph extends WP_Experimental_HTML
 
 			// Keep the image and any enclosing link intact, even beyond the soft limit.
 			if ( $line->is_sole_image() ) {
-				$md[] = $line->flush( $options );
+				$md[] = $line->flush( $options, allow_wrapping: false );
 				continue;
 			}
 
-			$md[] = \implode( "\n", line_wrap( $line->flush( $options, true ), $options->soft_line_wrap ) );
+			$md[] = $line->flush( $options, allow_wrapping: true );
 		}
 
 		return \implode( "\n\n", $md );

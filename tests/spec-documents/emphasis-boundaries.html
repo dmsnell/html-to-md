@@ -1,0 +1,96 @@
+<section id="strong before nested emphasis">
+<pre><b>a</b><em>b<b>c</b></em></pre>
+<script type="text/x-markdown">
+**a**_b**c**_</script>
+</section>
+
+<section id="strong after nested emphasis">
+<pre><em>a<b>b</b></em><strong>c</strong></pre>
+<script type="text/x-markdown">
+_a**b**_**c**</script>
+</section>
+
+<section id="strong code before emphasis">
+<pre><b><code>a</code></b><em>b</em></pre>
+<script type="text/x-markdown">
+**`a`**_b_</script>
+</section>
+
+<section id="invisible boundaries around emphasis">
+<pre><b>a</b><i></i><em>b<b>c</b></em> <em>d<b>e</b></em><a href="#x"><b>f</b></a></pre>
+<script type="text/x-markdown">
+**a**_b**c**_ _d**e**_**f**</script>
+</section>
+
+<section id="true word edges beside strong">
+<pre><b>a</b><em>b</em>c a<em>b</em><b>c</b></pre>
+<script type="text/x-markdown">
+**a***b*c a*b***c**</script>
+</section>
+
+<section id="shared emphasis next to strong">
+<pre><em>a</em><i>b<b>c</b></i><b>d</b></pre>
+<script type="text/x-markdown">
+_ab**c**_**d**</script>
+</section>
+
+<section id="repeated strong has no delimiter">
+<pre><b>a<strong>b</strong><em>c</em>d</b></pre>
+<script type="text/x-markdown">
+**ab*c*d**</script>
+</section>
+
+<section id="literal stars beside strong">
+<pre><b>pre</b><em>a*b*c_d</em> *</pre>
+<script type="text/x-markdown">
+**pre**_a\*b\*c\_d_ *</script>
+</section>
+
+<section id="presentation literal stars beside strong">
+<meta name="display-mode" content="presentation">
+<pre><b>pre</b><em>a*b*c_d</em> *</pre>
+<script type="text/x-markdown">
+**pre**_a＊b＊c＿d_ *</script>
+</section>
+
+<section id="code and strong delimit emphasis">
+<pre><code>猫a</code><em><b>b</b></em><b>c</b></pre>
+<script type="text/x-markdown">
+`猫a`_**b**_**c**</script>
+</section>
+
+<section id="strong separates a literal underscore">
+<pre><strong>_</strong><em>x_y</em><code>z</code></pre>
+<script type="text/x-markdown">
+**_**_x\_y_`z`</script>
+</section>
+
+<section id="emphasis beside literal underscores">
+<pre>b_<em>a</em><b>c</b> <b>a</b><em>b</em>_c</pre>
+<script type="text/x-markdown">
+b_*a***c** **a***b*_c</script>
+</section>
+
+<section id="emphasis across shared strike delimiters">
+<pre><s><em>x!</em></s><s><em>a</em><b>b</b></s></pre>
+<script type="text/x-markdown">
+~~_x!_*a***b**~~</script>
+</section>
+
+<section id="repeated emphasis between adjacent strong spans">
+<pre><em><b>a</b><b>b</b><i><b>c</b></i></em></pre>
+<script type="text/x-markdown">
+_**abc**_</script>
+</section>
+
+<section id="repeated strong between adjacent emphasis spans">
+<pre><b><strong><em>a</em><i>b</i></strong><em>c</em></b></pre>
+<script type="text/x-markdown">
+**_abc_**</script>
+</section>
+
+<section id="repeated strong around an inline image">
+<pre><b>a<strong><img src="x" alt="b"></strong>c</b></pre>
+<script type="text/x-markdown">
+**a⌊b⌉c**</script>
+</section>

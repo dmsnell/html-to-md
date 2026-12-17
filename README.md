@@ -40,17 +40,17 @@ vendor/bin/phpunit tests/
 
 #### Character escaping
 
-For the sake of scope-cutting, syntax characters are not properly escaped. There is
-a poor mechanism in place which escapes certain characters within certain open formats,
-but this approach is based on a misunderstanding of escaping needs. Characters ought
-to be escaped which would otherwise be interpreted as Markdown syntax. This is the rule
-that should determine when and how to escape.
+The renderer protects literal characters that match active inline delimiters.
+With the default `display_mode` of `syntax`, it uses Markdown backslash escapes.
+For direct reading, `presentation` substitutes fullwidth characters instead
+(`＊`, `＿`, and `～`). These are different Unicode characters, so use `syntax`
+when the original text needs to survive Markdown parsing.
 
-To that end, visually-equivalent replacement is not currently implemented. Using a
-visual asterisk instead of the actual asterisk character, for instance, would remove the
-issue with escaping entirely. This can also be resolved by escaping all characters, but
-it’s a poor conversion to do that due to the impaired visual representation with so many
-escaped characters when they would be otherwise benign.
+For example, `<b><em>a*b_c</em></b>` becomes `**_a\*b\_c_**` in syntax mode
+and `**_a＊b＿c_**` in presentation mode. Inline code, image metadata and link
+destinations keep their literal characters. This setting does not change how
+the renderer protects paragraph line starts. General detection of punctuation
+that Markdown might interpret as syntax remains incomplete.
 
 #### Line-breaking
 

@@ -32,7 +32,18 @@
 
 <section id="p tag with plaintext and <s>">
 	<pre><p>That was <s>twenty</s> ten dollars.</p></pre>
-	<script type="text/x-markdown">That was ~twenty~ ten dollars.</script>
+	<script type="text/x-markdown">That was ~~twenty~~ ten dollars.</script>
+</section>
+
+<section id="strikethrough with nested emphasis and literal tildes">
+	<pre><s><em>x~~y</em></s></pre>
+	<script type="text/x-markdown">~~_x\~\~y_~~</script>
+</section>
+
+<section id="strikethrough ends before a line break">
+	<pre><s>old<br></s>new</pre>
+	<script type="text/x-markdown">~~old~~
+new</script>
 </section>
 
 <section id="p tag with plaintext and <q>">
