@@ -27,7 +27,6 @@ class WP_Experimental_HTML_Renderer_Format_Generic extends WP_Experimental_HTML_
 	public static function from_html_tag( string $tag_name ): ?self {
 		$format = array(
 			'B'      => 'bolding',
-			'BR'     => 'newlining',
 			'CODE'   => 'monospacing',
 			'EM'     => 'emphasizing',
 			'I'      => 'emphasizing',
