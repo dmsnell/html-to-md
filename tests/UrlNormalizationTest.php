@@ -39,6 +39,13 @@ class UrlNormalizationTest extends PHPUnit\Framework\TestCase {
 
 			array( '#:~:text=WordPress', null, '#:~:text=WordPress' ),
 			array( '#:~:text=WordPress', 'https://wordpress.org', 'https://wordpress.org#:~:text=WordPress' ),
+
+			array( '/', 'https://example.com/?p=5', 'https://example.com/' ),
+			array( 'about/', 'https://example.com/?p=5', 'https://example.com/about/' ),
+			array( 'other/', 'https://example.com/blog/post/?x=1', 'https://example.com/blog/post/other/' ),
+			array( '?x=1', 'https://example.com/post/#comment-3', 'https://example.com/post/?x=1' ),
+			array( '/about/', 'https://example.com/post/#comment-3', 'https://example.com/about/' ),
+			array( '#reply', 'https://example.com/?p=5#c', 'https://example.com/?p=5#reply' ),
 		);
 	}
 }
