@@ -33,8 +33,16 @@ class WP_Experimental_HTML_Renderer_Group {
 			$length = \max( $length, $run + 1 );
 			$at    += $run;
 		}
-		$padding = \str_starts_with( $literal, '`' ) || \str_ends_with( $literal, '`' ) ||
-			( \str_starts_with( $literal, ' ' ) && \str_ends_with( $literal, ' ' ) && '' !== \trim( $literal, ' ' ) );
+		/*
+		 * A final newline will end in a space, whether normalized by the
+		 * Markdown parser or represented by "⏎ " in a heading. Pad both
+		 * edges before the parser can strip a significant leading space.
+		 *
+		 *     <h2><pre> x<br></pre></h2> → ## `  x⏎  `
+		 */
+		$ends_in_space = \str_ends_with( $literal, ' ' ) || \str_ends_with( $literal, "\n" );
+		$padding       = \str_starts_with( $literal, '`' ) || \str_ends_with( $literal, '`' ) ||
+			( \str_starts_with( $literal, ' ' ) && $ends_in_space && '' !== \trim( $literal, ' ' ) );
 		$ticks = \str_repeat( '`', $length );
 		$this->open = $padding ? $ticks . ' ' : $ticks;
 		$this->close = $padding ? ' ' . $ticks : $ticks;
@@ -122,7 +130,6 @@ class WP_Experimental_HTML_Renderer_Group {
 			}
 		}
 
-		$text = \rtrim( $text, " \t\f\r\n" );
 		if ( '' !== $text ) {
 			yield 'text' => $text;
 		}

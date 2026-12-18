@@ -14,28 +14,21 @@ class WP_Experimental_HTML_Renderer_Block_ATX extends WP_Experimental_HTML_Rende
 		$this->heading = $line;
 	}
 
-	public function append( WP_Experimental_HTML_Renderer_Block $block ): void {
-		if ( $block instanceof WP_Experimental_HTML_Renderer_Block_Paragraph ) {
-			$this->heading = $block->lines[0] ?? null;
-		} else {
-			$type = \strtr( \get_class( $block ), array( 'Block_' => '' ) );
-			throw new \Error( "Cannot add block of type '{$type}' to code block." );
-		}
-	}
-
 	public function flush( WP_Experimental_HTML_Renderer_Options $options ): string {
-		if ( ! isset( $this->heading ) || $this->heading->is_empty() ) {
+		if ( $this->is_empty() ) {
 			return '';
 		}
 
 		$prefix = \str_repeat( '#', \max( 1, \min( 6, $this->level ) ) );
-		// @todo This is a stylistic choice.
+		// A physical newline would end the heading. Retain each break visually.
 		$heading = \strtr( $this->heading->flush( $options, allow_wrapping: false ), array( "\n" => "⏎ " ) );
 
-		return "\n{$prefix} {$heading}\n";
+		return "\n{$prefix} " . \rtrim( $heading, ' ' ) . "\n";
 	}
 
 	public function is_empty(): bool {
-		return null === $this->heading || $this->heading->is_empty();
+		return null === $this->heading || (
+			$this->heading->is_empty() && ! \str_contains( $this->heading->raw_buffer(), "\n" )
+		);
 	}
 }

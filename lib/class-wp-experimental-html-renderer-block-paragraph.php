@@ -20,12 +20,10 @@ class WP_Experimental_HTML_Renderer_Block_Paragraph extends WP_Experimental_HTML
 			}
 
 			// Keep the image and any enclosing link intact, even beyond the soft limit.
-			if ( $line->is_sole_image() ) {
-				$md[] = $line->flush( $options, allow_wrapping: false );
-				continue;
-			}
-
-			$md[] = $line->flush( $options, allow_wrapping: true );
+			$text = $line->is_sole_image()
+				? $line->flush_sole_image( $options )
+				: $line->flush( $options, allow_wrapping: true );
+			$md[] = \rtrim( $text, " \t\f\r\n" );
 		}
 
 		return \implode( "\n\n", $md );

@@ -50,7 +50,8 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 	/** Index of the outermost active span for each non-quoting effect. */
 	private array $active_effects = array();
 
-	private int $image_count = 0;
+	/** Format index of the image while it remains the line's only content. */
+	private ?int $sole_image_index = null;
 
 	/**
 	 * Number of registered formats when inline content last arrived.
@@ -71,13 +72,27 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 	private int $format_count_at_last_content = 0;
 
 	/**
-	 * Spans that enclosed no inline content, keyed by format index.
+	 * A nonbreaking space can label a link, but cannot flank an emphasis
+	 * delimiter. Keep its arrival separate until the enclosing formats close.
+	 *
+	 *     A<strong>&nbsp;</strong>B → A\u{00A0}B
+	 *     <a href="https://example.org">&nbsp;</a> → [\u{00A0}](https://example.org)
+	 */
+	private int $format_count_at_last_nbsp = 0;
+
+	/**
+	 * Spans without inline text, keyed by format index. True means the span
+	 * is empty. False means it enclosed an empty-alt image whose syntax
+	 * depends on whether more content arrives before the line ends.
+	 *
+	 *     <a href="https://example.org"><img src=x alt=""></a>  → [![](x)](https://example.org)
+	 *     <a href="https://example.org"><img src=x alt=""></a>B → B
 	 *
 	 * @var array<int, bool>
 	 */
 	private array $empty_inline_spans = array();
 
-	private bool $contains_non_whitespace = false;
+	private bool $has_content = false;
 
 	/**
 	 * Inline formats in registration order.
@@ -91,8 +106,24 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 
 	public function append_text( string $text ) {
 		$this->buffer .= $text;
-		if ( \strspn( $text, " \t\f\r\n" ) !== \strlen( $text ) ) {
-			$this->contains_non_whitespace      = true;
+		$start         = \strspn( $text, " \t\f\r\n" );
+		if ( $start === \strlen( $text ) ) {
+			return;
+		}
+
+		$this->has_content      = true;
+		$this->sole_image_index = null;
+
+		/*
+		 * NBSP starts with 0xC2 in UTF-8. Only check the entire chunk for
+		 * whitespace when its first non-ASCII-space byte could start NBSP.
+		 *
+		 *     <em>&nbsp;&nbsp;</em> → two spaces without emphasis
+		 *     <em>©</em>             → _©_ (same first byte)
+		 */
+		if ( "\xc2" === $text[ $start ] && \preg_match( '/\A[ \t\f\r\n\x{a0}]+\z/u', $text ) ) {
+			$this->format_count_at_last_nbsp = \count( $this->formats );
+		} else {
 			$this->format_count_at_last_content = \count( $this->formats );
 		}
 	}
@@ -101,7 +132,8 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 		$next_format_at = \count( $this->formats );
 
 		if ( $format instanceof WP_Experimental_HTML_Renderer_Format_Image ) {
-			++$this->image_count;
+			$this->sole_image_index = $this->has_content ? null : $next_format_at;
+			$this->has_content      = true;
 
 			// Alternative text contributes content to enclosing formats.
 			if ( '' !== $format->alt_text ) {
@@ -160,12 +192,14 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 			}
 		}
 
-		$has_inline_content = $index < $this->format_count_at_last_content;
-		$is_image           = $format instanceof WP_Experimental_HTML_Renderer_Format_Image;
+		$has_inline_content = $index < $this->format_count_at_last_content || (
+			$index < $this->format_count_at_last_nbsp &&
+			! \in_array( $format->type ?? null, array( 'bolding', 'emphasizing', 'striking-out' ), true )
+		);
+		$is_image = $format instanceof WP_Experimental_HTML_Renderer_Format_Image;
 
 		if ( ! $has_inline_content && ! $is_image ) {
-			// An image with empty alt contributes syntax only if it stands alone.
-			$this->empty_inline_spans[ $index ] = true;
+			$this->empty_inline_spans[ $index ] = null === $this->sole_image_index || $index > $this->sole_image_index;
 		}
 
 		$this->format_offsets[] = ~\strlen( $this->buffer );
@@ -176,9 +210,31 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 		return $this->buffer;
 	}
 
+	/** Keep a standalone image and its enclosing formats on one paragraph line. */
+	public function flush_sole_image( WP_Experimental_HTML_Renderer_Options $options ): string {
+		$events = $this->image_events( $options );
+		return self::join( WP_Experimental_HTML_Renderer_Group::runs( $events, $options->display_mode ) );
+	}
+
+	/**
+	 * Only whitespace can accompany a sole image. Discard it before a link
+	 * absorbs it into its label. The image description arrives as a literal.
+	 *
+	 *     <a href="https://example.org"><img src=x alt=A><br><br></a>
+	 *     → [![A](x)](https://example.org)
+	 */
+	private function image_events( WP_Experimental_HTML_Renderer_Options $options ): \Generator {
+		foreach ( $this->group_events( $options ) as $kind => $value ) {
+			if ( 'text' !== $kind ) {
+				yield $kind => $value;
+			}
+		}
+	}
+
 	/** Allowing wrapping also protects literal line starts from becoming Markdown blocks. */
 	public function flush( WP_Experimental_HTML_Renderer_Options $options, bool $allow_wrapping = false ): string {
 		if ( $allow_wrapping && empty( $this->formats ) ) {
+			// A final break alone would disqualify plain prose from the ASCII fast path.
 			$parts = wrapped_text_lines( \rtrim( $this->buffer, " \t\f\r\n" ), $options->soft_line_wrap );
 		} else {
 			$events = $this->group_events( $options );
@@ -186,18 +242,21 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 			$parts  = $allow_wrapping ? wrapped_group_lines( $runs, $options->soft_line_wrap ) : $runs;
 		}
 
-		/*
-		 * A completed line may be empty. Insert separators between emitted
-		 * lines even when the previous one added no text to the output.
-		 *
-		 *     <p>Before<br><br>After</p> → Before\n\nAfter
-		 */
-		$text      = '';
-		$separator = '';
+		return self::join( $parts, $allow_wrapping ? "\n" : '' );
+	}
+
+	/**
+	 * Join runs or wrapped lines as they arrive. A completed line may be empty.
+	 *
+	 *     <p>Before<br><br>After</p> → Before\n\nAfter
+	 */
+	private static function join( iterable $parts, string $separator = '' ): string {
+		$text   = '';
+		$prefix = '';
 		foreach ( $parts as $part ) {
-			$text     .= $separator;
-			$text     .= $part;
-			$separator = $allow_wrapping ? "\n" : '';
+			$text  .= $prefix;
+			$text  .= $part;
+			$prefix = $separator;
 		}
 		return $text;
 	}
@@ -242,14 +301,22 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 				continue;
 			}
 
-			if ( $at > $was_at && ! $sole_image ) {
+			if ( $at > $was_at ) {
 				if ( '' !== $pending ) {
 					yield 'text' => $pending;
 				}
 				$pending = \substr( $this->buffer, $was_at, $at - $was_at );
+				if ( $sole_image ) {
+					/*
+					 * Discard incidental spaces around an image but retain explicit breaks.
+					 *
+					 *     <h2><br><img src=x alt=A></h2> → ## ⏎ ![A](x)
+					 */
+					$pending = \trim( $pending, " \t\f\r" );
+				}
 			}
 
-			if ( ! $sole_image && isset( $this->empty_inline_spans[ $index ] ) ) {
+			if ( isset( $this->empty_inline_spans[ $index ] ) && ( ! $sole_image || $this->empty_inline_spans[ $index ] ) ) {
 				goto next;
 			}
 
@@ -264,17 +331,20 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 				/*
 				 * A delimiter after whitespace cannot close the span. Move a trailing
 				 * line break or nonbreaking space outside the closing delimiter.
+				 * A child may have supplied all the content before this slice.
 				 *
 				 *     <em>old<br></em>new → _old_\nnew
 				 *     <b>old&nbsp;</b>new → **old**\u{00A0}new
+				 *     <b><i>old</i><br></b>new → **_old_**\nnew
 				 */
 				if (
 					'' !== $pending &&
 					\in_array( $group->close, array( '*', '**', '_', '~~' ), true ) &&
-					\preg_match( '/[\n\x{a0}]+\z/u', $pending, $match ) &&
-					$pending !== $match[0]
+					\preg_match( '/[\n\x{a0}]+\z/u', $pending, $match )
 				) {
-					yield 'text' => \substr( $pending, 0, -\strlen( $match[0] ) );
+					if ( $pending !== $match[0] ) {
+						yield 'text' => \substr( $pending, 0, -\strlen( $match[0] ) );
+					}
 					$pending = $match[0];
 				} elseif ( '' !== $pending ) {
 					yield 'text' => $pending;
@@ -601,7 +671,7 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 
 	/** A single image may still be enclosed in a link or other format. */
 	public function is_sole_image(): bool {
-		return 1 === $this->image_count && ! $this->contains_non_whitespace;
+		return null !== $this->sole_image_index;
 	}
 
 	public function is_empty(): bool {
@@ -609,6 +679,6 @@ class WP_Experimental_HTML_Renderer_Line_Buffer {
 	}
 
 	public function has_non_whitespace_content(): bool {
-		return $this->contains_non_whitespace || $this->image_count > 0;
+		return $this->has_content;
 	}
 }

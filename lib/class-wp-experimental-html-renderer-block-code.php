@@ -13,15 +13,6 @@ class WP_Experimental_HTML_Renderer_Block_Code extends WP_Experimental_HTML_Rend
 		$this->code = $line;
 	}
 
-	public function append( WP_Experimental_HTML_Renderer_Block $block ): void {
-		if ( $block instanceof WP_Experimental_HTML_Renderer_Block_Paragraph ) {
-			$this->code = $block->lines[0] ?? null;
-		} else {
-			$type = \strtr( \get_class( $block ), array( 'Block_' => '' ) );
-			throw new \Error( "Cannot add block of type '{$type}' to code block." );
-		}
-	}
-
 	public function infer_language( \WP_HTML_Processor $processor ): void {
 		if ( isset( $this->language ) ) {
 			return;

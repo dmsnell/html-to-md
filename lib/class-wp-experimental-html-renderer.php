@@ -75,6 +75,54 @@ class WP_Experimental_HTML_Renderer {
 	/** Keep one space per collapsed token until more inline content arrives. */
 	private int $pending_spaces = 0;
 
+	/**
+	 * Elements that end a paragraph. Inside a PRE or heading these are
+	 * the minimum required line breaks between successive text runs.
+	 */
+	private const BLOCK_BREAKS = array(
+		'ADDRESS'    => 1,
+		'ARTICLE'    => 1,
+		'ASIDE'      => 1,
+		'BLOCKQUOTE' => 1,
+		'CENTER'     => 1,
+		'DETAILS'    => 1,
+		'DIALOG'     => 1,
+		'DIV'        => 1,
+		'FIGCAPTION' => 1,
+		'FIGURE'     => 1,
+		'FOOTER'     => 1,
+		'FORM'       => 1,
+		'H1'         => 1,
+		'H2'         => 1,
+		'H3'         => 1,
+		'H4'         => 1,
+		'H5'         => 1,
+		'H6'         => 1,
+		'HEADER'     => 1,
+		'HGROUP'     => 1,
+		'HR'         => 1,
+		'LEGEND'     => 1,
+		'LI'         => 1,
+		'MAIN'       => 1,
+		'NAV'        => 1,
+		'OL'         => 1,
+		'P'          => 2,
+		'PLAINTEXT'  => 1,
+		'PRE'        => 1,
+		'SEARCH'     => 1,
+		'SECTION'    => 1,
+		'SUMMARY'    => 1,
+		'TABLE'      => 1,
+		'UL'         => 1,
+		'XMP'        => 1,
+	);
+
+	/** Source depth of the PRE or heading which owns the current line. */
+	private ?int $leaf_depth = null;
+
+	/** Adjacent block boundaries require at most two newlines between text runs. */
+	private int $pending_breaks = 0;
+
 	public function __construct( string $html, ?WP_Experimental_HTML_Renderer_Options $options = new WP_Experimental_HTML_Renderer_Options() ) {
 		$this->html        = $html;
 		$this->options     = $options;
@@ -88,6 +136,9 @@ class WP_Experimental_HTML_Renderer {
 		$this->active_formats = array();
 		$this->pending_spaces = 0;
 		$this->applied_depth  = 0;
+		$this->leaf_depth     = null;
+		$this->pending_breaks = 0;
+		$this->depths['PRE']  = 0;
 
 		$node_finder = \apply_filters( 'html_to_markdown_starting_node_finder', null );
 		if ( \is_callable( $node_finder ) ) {
@@ -106,6 +157,21 @@ class WP_Experimental_HTML_Renderer {
 
 			if ( $this->skip_hidden_content( $p ) ) {
 				continue;
+			}
+
+			if ( isset( self::BLOCK_BREAKS[ $token_name ] ) ) {
+				/*
+				 * The processor pops an element before reporting its closer,
+				 * including a virtual one. Only leaving the owner ends its line.
+				 *
+				 *     <pre>a<pre>b</pre>c</pre>
+				 *     <h2>A<div><h2>B</h2>C</div>D</h2>
+				 */
+				if ( null !== $this->leaf_depth && $p->get_current_depth() >= $this->leaf_depth ) {
+					$this->handle_nested_block( $p, $token_name, $is_closer );
+					continue;
+				}
+				$this->finish_text_block();
 			}
 
 			switch ( $token_name ) {
@@ -136,7 +202,18 @@ class WP_Experimental_HTML_Renderer {
 					break;
 
 				case 'BR':
-					// A break has no closer. Never push it onto the format stack.
+					/*
+					 * In PRE a BR is literal text, including at the start of a
+					 * code span. Elsewhere a BR leaves unopened formats alone.
+					 *
+					 *     <h2><pre><br>x</pre></h2> → ## `⏎ x`
+					 *     <h2><b><br></b>x</h2>     → ## ⏎ x
+					 */
+					if ( $this->depths['PRE'] > 0 ) {
+						$this->accept_text( "\n" );
+						break;
+					}
+					$this->emit_pending_breaks();
 					$this->pending_spaces = 0;
 					$this->line_buffer->append_text( "\n" );
 					break;
@@ -170,8 +247,6 @@ class WP_Experimental_HTML_Renderer {
 					break;
 
 				case 'BLOCKQUOTE':
-					$this->close_a_paragraph();
-
 					if ( $is_closer ) {
 						$this->flush_block();
 					} else {
@@ -179,39 +254,33 @@ class WP_Experimental_HTML_Renderer {
 					}
 					break;
 
+				case 'PRE':
 				case 'H1':
 				case 'H2':
 				case 'H3':
 				case 'H4':
 				case 'H5':
 				case 'H6':
-					$this->close_a_paragraph();
-
 					if ( $is_closer ) {
-						$this->flush_block();
-					} else {
-						$heading = new WP_Experimental_HTML_Renderer_Block_ATX( (int) $token_name[1] );
-						$heading->append_line( $this->line_buffer );
-						$this->enter_block( $heading );
-					}
-
-					break;
-
-				case 'HR':
-					$this->close_a_paragraph();
-					$break  = new WP_Experimental_HTML_Renderer_Block_Thematic_Break();
-					$parent = $this->innermost_block();
-
-					// Invalid nesting inside a heading or PRE can only represent literal text.
-					if ( $parent instanceof WP_Experimental_HTML_Renderer_Block_ATX || $parent instanceof WP_Experimental_HTML_Renderer_Block_Code ) {
-						$literal = new WP_Experimental_HTML_Renderer_Line_Buffer();
-						$literal->append_text( $break->flush( $this->options ) );
-						$parent->append_line( $literal );
 						break;
 					}
 
+					$this->leaf_depth = $p->get_current_depth();
+					if ( 'PRE' === $token_name ) {
+						$this->depths['PRE'] = 1;
+						$block               = new WP_Experimental_HTML_Renderer_Block_Code();
+						$block->infer_language( $p );
+					} else {
+						$block = new WP_Experimental_HTML_Renderer_Block_ATX( (int) $token_name[1] );
+					}
+					$block->append_line( $this->line_buffer );
+					$this->enter_block( $block );
+					unset( $block );
+					break;
+
+				case 'HR':
 					// HR is void. Attach it to its parent immediately.
-					$this->enter_block( $break );
+					$this->enter_block( new WP_Experimental_HTML_Renderer_Block_Thematic_Break() );
 					$this->flush_block();
 					break;
 
@@ -225,6 +294,19 @@ class WP_Experimental_HTML_Renderer {
 					$alt = $p->get_attribute( 'alt' );
 					$alt = \is_string( $alt ) ? $alt : '';
 
+					/*
+					 * An image inside PRE contributes literal text. Include
+					 * any backticks in the description when choosing delimiters.
+					 *
+					 *     <h2><pre><img src=x alt="a`b"></pre></h2> → ## ``⌊a`b⌉``
+					 */
+					if ( $this->depths['PRE'] > 0 ) {
+						if ( '' !== $alt ) {
+							$this->accept_text( "⌊{$alt}⌉" );
+						}
+						break;
+					}
+
 					$title = $p->get_attribute( 'title' );
 					$title = \is_string( $title ) ? $title : '';
 
@@ -235,75 +317,16 @@ class WP_Experimental_HTML_Renderer {
 					break;
 
 				case 'LI':
-					$this->close_a_paragraph();
 					if ( ! ( $is_closer || $this->innermost_block() instanceof WP_Experimental_HTML_Renderer_Block_List ) ) {
 						$this->enter_block( new WP_Experimental_HTML_Renderer_Block_List( '' ) );
 					}
 					break;
 
-				// @todo This group all deserves special attention, to be replaced later.
-				case 'CENTER':
-				case 'DETAILS':
-				case 'DIALOG':
-				case 'FIGURE':
-				case 'FIGCAPTION':
-				case 'FORM':
-				case 'LEGEND':
-				case 'NAV':
-				case 'PLAINTEXT':
-				case 'SEARCH':
-				case 'SUMMARY':
-				case 'XMP':
-					$this->close_a_paragraph();
-					break;
-
-				case 'ADDRESS':
-				case 'ARTICLE':
-				case 'ASIDE':
-				case 'DIV':
-				case 'FOOTER':
-				case 'HEADER':
-				case 'HGROUP':
-				case 'MAIN':
-				case 'P':
-				case 'SECTION':
-					$this->close_a_paragraph();
-					break;
-
-				case 'PRE':
-					$this->close_a_paragraph();
-					if ( $is_closer ) {
-						$this->flush_block();
-					} else {
-						$this->enter_block( new WP_Experimental_HTML_Renderer_Block_Code() );
-						$this->innermost_block()->infer_language( $p );
-					}
-					$this->depths['PRE'] += $is_closer ? -1 : 1;
-					break;
-
 				case 'OL':
 				case 'UL':
-					$this->close_a_paragraph();
-
 					if ( $is_closer ) {
-						if ( $this->line_buffer->has_non_whitespace_content() ) {
-							if ( $this->innermost_block() instanceof WP_Experimental_HTML_Renderer_Block_List ) {
-								$item = new WP_Experimental_HTML_Renderer_Block_Paragraph();
-								$item->append_line( $this->line_buffer );
-							} else {
-								$item = $this->close_innermost_block();
-							}
-
-							$this->innermost_block()->append( $item );
-						}
-
-						$this->line_buffer = new WP_Experimental_HTML_Renderer_Line_Buffer();
 						$this->flush_block();
 					} else {
-						if ( ! $this->line_buffer->has_non_whitespace_content() ) {
-							$this->line_buffer = new WP_Experimental_HTML_Renderer_Line_Buffer();
-						}
-
 						$type  = $p->get_attribute( 'type' );
 
 						if ( 'UL' === $token_name ) {
@@ -357,7 +380,6 @@ class WP_Experimental_HTML_Renderer {
 				 * separated.
 				 */
 				case 'TABLE':
-					$this->close_a_paragraph();
 					$this->options->soft_line_wrap = $is_closer ? $soft_limit : PHP_INT_MAX;
 					break;
 
@@ -370,6 +392,7 @@ class WP_Experimental_HTML_Renderer {
 					break;
 
 				case 'TR':
+					$this->emit_pending_breaks();
 					$this->finish_formats();
 					if ( $is_closer ) {
 						$this->line_buffer->append_text( "\n" );
@@ -425,16 +448,78 @@ class WP_Experimental_HTML_Renderer {
 	}
 
 	/**
-	 * Only visible text starts a local span. The processor may split leading
-	 * whitespace into a token of its own, including decoded character references.
+	 * PRE and headings own one line buffer until their source element closes.
+	 * Defer descendant boundaries until content arrives. Adjacent boundaries
+	 * combine, but an explicit newline or BR separates them.
+	 *
+	 *     <pre>a<div></div>b</pre>         → a\nb
+	 *     <pre>a<div><p>b</p></div>c</pre> → a\n\nb\n\nc
+	 *     <pre>a<div><br></div>b</pre>     → a\n\n\nb
+	 */
+	private function handle_nested_block( \WP_HTML_Processor $p, string $tag, bool $is_closer ): void {
+		$this->pending_spaces = 0;
+		$this->pending_breaks = \max( $this->pending_breaks, self::BLOCK_BREAKS[ $tag ] );
+		if ( 'HR' === $tag ) {
+			$break = new WP_Experimental_HTML_Renderer_Block_Thematic_Break();
+			$this->accept_text( $break->flush( $this->options ) );
+			$this->pending_breaks = 1;
+			return;
+		}
+
+		if ( 'PRE' !== $tag ) {
+			return;
+		}
+
+		/*
+		 * A nested PRE can provide a language hint. In a heading only
+		 * the outermost PRE requests inline code.
+		 *
+		 *     <pre><pre class="language-php">echo 1;</pre></pre>
+		 *     <h2>Before<pre>x<pre>y</pre></pre>After</h2> → ## Before⏎ `x⏎ y`⏎ After
+		 */
+		$this->depths['PRE'] += $is_closer ? -1 : 1;
+		$block = $this->innermost_block();
+		if ( $block instanceof WP_Experimental_HTML_Renderer_Block_Code ) {
+			if ( ! $is_closer ) {
+				$block->infer_language( $p );
+			}
+		} elseif ( 0 === $this->depths['PRE'] ) {
+			$this->close_format( 'PRE' );
+		} elseif ( ! $is_closer && 1 === $this->depths['PRE'] ) {
+			$this->active_formats[] = array( 'PRE', WP_Experimental_HTML_Renderer_Format_Generic::from_html_tag( 'CODE' ) );
+		}
+	}
+
+	private function emit_pending_breaks(): void {
+		if ( 0 === $this->pending_breaks ) {
+			return;
+		}
+
+		/*
+		 * Preserved whitespace and images can each precede a boundary.
+		 * Only images contribute content without adding bytes to the buffer.
+		 *
+		 *     <pre> <div>x</div></pre>                → " \nx"
+		 *     <h2><img src=x alt=A><div>B</div></h2> → ## ⌊A⌉⏎ B
+		 */
+		if ( '' !== $this->line_buffer->raw_buffer() || $this->line_buffer->has_non_whitespace_content() ) {
+			$this->line_buffer->append_text( \str_repeat( "\n", $this->pending_breaks ) );
+		}
+		$this->pending_breaks = 0;
+		$this->pending_spaces = 0;
+	}
+
+	/**
+	 * Outside PRE, defer leading whitespace until content arrives. The processor
+	 * may split it into a token of its own, including decoded character references.
 	 */
 	private function accept_text( string $chunk ): void {
 		if ( '' === $chunk ) {
 			return;
 		}
 
-		// PRE uses the raw buffer, including whitespace-only tokens.
-		if ( $this->depths['PRE'] <= 0 ) {
+		$preformatted = $this->depths['PRE'] > 0;
+		if ( ! $preformatted ) {
 			$chunk = \preg_replace( '~[ \t\f\r\n]+~', ' ', $chunk );
 			if ( ' ' === $chunk[0] ) {
 				++$this->pending_spaces;
@@ -443,12 +528,12 @@ class WP_Experimental_HTML_Renderer {
 					return;
 				}
 			}
+		}
 
-			$this->prepare_content();
-			if ( ' ' === $chunk[-1] ) {
-				++$this->pending_spaces;
-				$chunk = \substr( $chunk, 0, -1 );
-			}
+		$this->prepare_content();
+		if ( ! $preformatted && ' ' === $chunk[-1] ) {
+			++$this->pending_spaces;
+			$chunk = \substr( $chunk, 0, -1 );
 		}
 
 		$this->line_buffer->append_text( $chunk );
@@ -457,6 +542,7 @@ class WP_Experimental_HTML_Renderer {
 
 	private function ensure_paragraph(): void {
 		if (
+			null === $this->leaf_depth &&
 			! ( $this->innermost_block() instanceof WP_Experimental_HTML_Renderer_Block_Paragraph ) &&
 			$this->line_buffer->has_non_whitespace_content()
 		) {
@@ -468,6 +554,7 @@ class WP_Experimental_HTML_Renderer {
 
 	/** Spaces belong inside continuing spans, but outside newly opened ones. */
 	private function prepare_content(): void {
+		$this->emit_pending_breaks();
 		if ( $this->pending_spaces > 0 ) {
 			// Moving several leading spaces outside a link can produce indented code.
 			// Preserve per-token spaces between words, and one at the block edge.
@@ -476,6 +563,13 @@ class WP_Experimental_HTML_Renderer {
 			$this->pending_spaces = 0;
 		}
 
+		// Only PRE inside a heading needs inline syntax for its literal text.
+		if ( 0 === $this->depths['PRE'] || $this->innermost_block() instanceof WP_Experimental_HTML_Renderer_Block_ATX ) {
+			$this->activate_formats();
+		}
+	}
+
+	private function activate_formats(): void {
 		while ( $this->applied_depth < \count( $this->active_formats ) ) {
 			$format = $this->active_formats[ $this->applied_depth++ ][1];
 			if ( null !== $format ) {
@@ -508,20 +602,23 @@ class WP_Experimental_HTML_Renderer {
 		$this->release_to_depth( 0 );
 	}
 
-	private function close_a_paragraph() {
+	/**
+	 * Finish the paragraph, PRE or heading that owns the line. Leave its
+	 * container open for the next block and discard any trailing boundary.
+	 *
+	 *     <blockquote>Before<pre>x</pre>After</blockquote>
+	 */
+	private function finish_text_block(): void {
 		$this->finish_formats();
-		if (
-			$this->innermost_block() instanceof WP_Experimental_HTML_Renderer_Block_Paragraph &&
-			$this->line_buffer->has_non_whitespace_content()
-		) {
-			$this->flush_block();
-		} elseif ( $this->line_buffer->has_non_whitespace_content() ) {
-			$paragraph = new WP_Experimental_HTML_Renderer_Block_Paragraph();
-			$paragraph->append_line( $this->line_buffer );
-			$this->enter_block( $paragraph );
+		$this->ensure_paragraph();
+		if ( null !== $this->leaf_depth || $this->innermost_block() instanceof WP_Experimental_HTML_Renderer_Block_Paragraph ) {
 			$this->flush_block();
 		}
-		$this->line_buffer = new WP_Experimental_HTML_Renderer_Line_Buffer();
+
+		$this->pending_breaks = 0;
+		$this->leaf_depth     = null;
+		$this->depths['PRE']  = 0;
+		$this->line_buffer    = new WP_Experimental_HTML_Renderer_Line_Buffer();
 	}
 
 	private function skip_hidden_content( $p ) {

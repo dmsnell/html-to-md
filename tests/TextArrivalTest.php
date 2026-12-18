@@ -47,7 +47,59 @@ class TextArrivalTest extends TestCase {
 			'decorative image before text' => array( $link . '<img src="/x"></a>B', 'B' ),
 			'linked image without alt' => array( $link . '<img src="/x"></a>', '[![](/x)](https://example.org)' ),
 			'linked image at byte zero' => array( $link . '<img src="/x" alt="Photo"></a>', '[![Photo](/x)](https://example.org)' ),
+			'paragraph spacing after an image' => array(
+				'<p><img src=x alt=A><br><br></p><p>After</p>',
+				"![A](x)\n\nAfter",
+			),
+			'breaks inside an image link' => array(
+				'<p>' . $link . '<img src=x alt=A><br><br></a></p><p>After</p>',
+				"[![A](x)](https://example.org)\n\nAfter",
+			),
+			'linked image preserves formatting and attributes' => array(
+				$link . '<b><br><img src=x alt=" A B " title="The photo"><br></b></a>',
+				'[**![ A B ](x "The photo")**](https://example.org)',
+			),
+			'list item starts at its image' => array(
+				'<ul><li><br><img src=x alt=A></li></ul>',
+				' * ![A](x)',
+			),
+			'quoted image without a description' => array(
+				'<blockquote><br>' . $link . '<img src=x alt=""><br></a></blockquote>',
+				'> [![](x)](https://example.org)',
+			),
+			'heading retains breaks around its image' => array(
+				'<h2><br><img src=x alt=A><br><br></h2>',
+				"## ⏎ ![A](x)⏎ ⏎\n",
+			),
 			'break does not consume a closer' => array( $link . 'a<br>b</a>', "[a\nb](https://example.org)" ),
+			'break after a bold image' => array(
+				'<h2><b><img src=x alt=A><br></b></h2>',
+				"## **![A](x)**⏎\n",
+			),
+			'breaks after nested emphasis' => array(
+				'<h2><b><i>B</i><br><br></b>C</h2>',
+				"## **_B_**⏎ ⏎ C\n",
+			),
+			'break after inline code' => array(
+				'<h2><em><code>A</code><br></em>B</h2>',
+				"## _`A`_⏎ B\n",
+			),
+			'break crosses both closing delimiters' => array(
+				'<h2><em><b>A<br></b></em>B</h2>',
+				"## _**A**_⏎ B\n",
+			),
+			'nonbreaking space after a nested format' => array(
+				'<s><b>A</b>&nbsp;</s>B',
+				"~~**A**~~\u{00A0}B",
+			),
+			'nonbreaking space alone cannot support delimiters' => array(
+				'A<strong><em>&nbsp;</em></strong>B<s>&nbsp;&nbsp;</s>C',
+				"A\u{00A0}B\u{00A0}\u{00A0}C",
+			),
+			'nonbreaking space can label a link or code' => array(
+				$link . '<b>&nbsp;</b></a> <code>&nbsp;</code>',
+				"[\u{00A0}](https://example.org) `\u{00A0}`",
+			),
 			'format edges' => array( '<b>one </b><em>two</em>', '**one** _two_' ),
 			'separators stay outside links' => array( $link . 'a<hr>b</a>', "[a](https://example.org)\n\n---\n\n[b](https://example.org)" ),
 		);
