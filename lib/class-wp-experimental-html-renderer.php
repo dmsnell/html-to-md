@@ -130,7 +130,6 @@ class WP_Experimental_HTML_Renderer {
 
 	public function to_markdown() {
 		$p            = \WP_HTML_Processor::create_fragment( $this->html );
-		$soft_limit   = $this->options->soft_line_wrap;
 		$this->output = '';
 		$this->line_buffer    = new WP_Experimental_HTML_Renderer_Line_Buffer();
 		$this->active_formats = array();
@@ -317,7 +316,18 @@ class WP_Experimental_HTML_Renderer {
 					break;
 
 				case 'LI':
-					if ( ! ( $is_closer || $this->innermost_block() instanceof WP_Experimental_HTML_Renderer_Block_List ) ) {
+					if ( $is_closer || $this->innermost_block() instanceof WP_Experimental_HTML_Renderer_Block_List ) {
+						break;
+					}
+
+					/*
+					 * Treat a stray LI inside a table as a paragraph. No UL or OL
+					 * closer would pop a synthetic list before the cell ends.
+					 *
+					 *     <tr><td><li>item</li></td><td>value</td></tr>
+					 *     <td><blockquote><li>quoted</li></blockquote></td>
+					 */
+					if ( ! \in_array( 'TABLE', $p->get_breadcrumbs(), true ) ) {
 						$this->enter_block( new WP_Experimental_HTML_Renderer_Block_List( '' ) );
 					}
 					break;
@@ -371,34 +381,18 @@ class WP_Experimental_HTML_Renderer {
 					$this->depths[ $token_name ] += $is_closer ? -1 : 1;
 					break;
 
-				/*
-				 * Tables deserve their own block type which maintains
-				 * consistent widths for the cells, handles colspan
-				 * widths, rowspan, etc. This gets very complicated so
-				 * the current implementation does little more than to
-				 * draw borders around the cells so they are visually
-				 * separated.
-				 */
 				case 'TABLE':
-					$this->options->soft_line_wrap = $is_closer ? $soft_limit : PHP_INT_MAX;
-					break;
-
-				case 'TD':
-				case 'TH':
-					$this->finish_formats();
 					if ( $is_closer ) {
-						$this->line_buffer->append_text( ' | ' );
+						$this->flush_block();
+					} else {
+						$this->enter_block( new WP_Experimental_HTML_Renderer_Block_Table( $this->options ) );
 					}
 					break;
 
 				case 'TR':
-					$this->emit_pending_breaks();
-					$this->finish_formats();
-					if ( $is_closer ) {
-						$this->line_buffer->append_text( "\n" );
-					} else {
-						$this->line_buffer->append_text( '| ' );
-					}
+				case 'TD':
+				case 'TH':
+					$this->handle_table_boundary( $p, $token_name, $is_closer );
 					break;
 			}
 		}
@@ -444,6 +438,43 @@ class WP_Experimental_HTML_Renderer {
 				$this->output .= "\n" === $this->output[ \strlen( $this->output ) - 1 ] ? "\n" : "\n\n";
 			}
 			$this->output .= \ltrim( $block->flush( $this->options ), "\n" );
+		}
+	}
+
+	/**
+	 * A cell ends even when it contains no text block to flush.
+	 * The HTML processor supplies any omitted closing tags.
+	 *
+	 *     <tr><td><td>49</tr> → |  | 49 |
+	 */
+	private function handle_table_boundary( \WP_HTML_Processor $p, string $tag, bool $is_closer ): void {
+		// Inside a PRE or heading the separators remain literal text.
+		if ( null !== $this->leaf_depth ) {
+			$this->finish_formats();
+			if ( 'TR' === $tag ) {
+				$this->emit_pending_breaks();
+				$this->line_buffer->append_text( $is_closer ? "\n" : '| ' );
+			} elseif ( $is_closer ) {
+				$this->line_buffer->append_text( ' | ' );
+			}
+			return;
+		}
+
+		$this->finish_text_block();
+		$table = $this->innermost_block();
+		if ( ! ( $table instanceof WP_Experimental_HTML_Renderer_Block_Table ) ) {
+			return;
+		}
+
+		if ( 'TR' === $tag ) {
+			if ( $is_closer ) {
+				$table->end_row();
+			}
+		} elseif ( $is_closer ) {
+			$table->end_cell();
+		} else {
+			$is_header = 'TH' === $tag || $p->matches_breadcrumbs( array( 'THEAD', 'TR', 'TD' ) );
+			$table->start_cell( $is_header );
 		}
 	}
 

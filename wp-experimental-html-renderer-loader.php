@@ -11,6 +11,7 @@ require __DIR__ . '/lib/class-wp-experimental-html-renderer-block-blockquote.php
 require __DIR__ . '/lib/class-wp-experimental-html-renderer-block-code.php';
 require __DIR__ . '/lib/class-wp-experimental-html-renderer-block-list.php';
 require __DIR__ . '/lib/class-wp-experimental-html-renderer-block-paragraph.php';
+require __DIR__ . '/lib/class-wp-experimental-html-renderer-block-table.php';
 require __DIR__ . '/lib/class-wp-experimental-html-renderer-block-thematic-break.php';
 require __DIR__ . '/lib/class-wp-experimental-html-renderer-format.php';
 require __DIR__ . '/lib/class-wp-experimental-html-renderer-format-generic.php';

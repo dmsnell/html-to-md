@@ -86,9 +86,15 @@ with URLs at the end, and locality of context for the URLs with the link titles.
 
 #### Tables
 
-Table support is currently minimal. There is need for a table block type which would track
-column widths and line up columns, handle `colspan` and `rowspan` attributes, and format cells
-appropriately.
+Each TD or TH reserves a column, even when empty. A leading row in THEAD or made
+entirely of TH elements supplies the Markdown header. Otherwise the converter adds
+a blank header to keep the first data row intact. It retains serialized rows until
+the table closes so it can widen the header to fit the longest row.
+
+Captions precede the table. Paragraphs and line breaks within a cell become spaces.
+Blocks that need their own lines, such as fenced code, follow the table in source
+order. Their original cell positions cannot be recovered from the Markdown.
+Column alignment, merged cells and multiple header rows are unsupported.
 
 #### Streaming output
 

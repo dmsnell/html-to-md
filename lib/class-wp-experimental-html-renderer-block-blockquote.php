@@ -24,12 +24,18 @@ class WP_Experimental_HTML_Renderer_Block_Blockquote extends WP_Experimental_HTM
 		foreach ( $this->items as $i => $item ) {
 			/*
 			 * Keep the blank line inside the quote. Without it, the dashes
-			 * turn the preceding paragraph into a level-two heading.
+			 * turn the preceding paragraph into a level-two heading. A table
+			 * can also absorb subsequent text as another row.
 			 *
 			 *     <blockquote>Before<hr>After</blockquote> → > Before\n>\n> ---\n> After
+			 *     <blockquote><table>…</table>After</blockquote> → …\n>\n> After
 			 */
-			if ( $item instanceof WP_Experimental_HTML_Renderer_Block_Thematic_Break &&
-				( $this->items[ $i - 1 ] ?? null ) instanceof WP_Experimental_HTML_Renderer_Block_Paragraph
+			$previous = $this->items[ $i - 1 ] ?? null;
+			if (
+				$previous instanceof WP_Experimental_HTML_Renderer_Block_Table ||
+				( $previous instanceof WP_Experimental_HTML_Renderer_Block_Paragraph &&
+					( $item instanceof WP_Experimental_HTML_Renderer_Block_Thematic_Break ||
+						$item instanceof WP_Experimental_HTML_Renderer_Block_Table ) )
 			) {
 				$md[] = "{$indent}>";
 			}

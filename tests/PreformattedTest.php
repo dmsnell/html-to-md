@@ -238,7 +238,11 @@ class PreformattedTest extends TestCase {
 			),
 			'row with no text still owns its separators' => array(
 				'<table><tr><td></td></tr></table><p>After</p>',
-				"|  |\n\nAfter",
+				"|  |\n| --- |\n|  |\n\nAfter",
+			),
+			'quoted code keeps its lines after a table' => array(
+				'<table><tr><th>A<th>B<tr><td><blockquote><pre>first<br>second</pre></blockquote><td>49</table><p>After</p>',
+				"| A | B |\n| --- | --- |\n|  | 49 |\n\n> ```\n> first\n> second\n> ```\n> \n\nAfter",
 			),
 		);
 	}

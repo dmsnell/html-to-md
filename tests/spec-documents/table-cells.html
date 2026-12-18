@@ -1,0 +1,167 @@
+<section id="table keeps empty cells at every position">
+<pre><table><tr><th>A<th>B<th>C</tr><tr><td><td>middle<td></tr><tr><td>left<td><td>right</tr><tr><td><td><td></tr></table><p>After</p></pre>
+<script type="text/x-markdown">
+| A | B | C |
+| --- | --- | --- |
+|  | middle |  |
+| left |  | right |
+|  |  |  |
+
+After</script>
+</section>
+
+<section id="table retains blank first header">
+<pre><table><tr><th></th><th>Amount</th></tr><tr><td></td><td>49</td></tr></table></pre>
+<script type="text/x-markdown">
+|  | Amount |
+| --- | --- |
+|  | 49 |</script>
+</section>
+
+<section id="table retains an entirely blank header">
+<pre><table><tr><th></th><th></th></tr><tr><td>A</td><td></td></tr></table></pre>
+<script type="text/x-markdown">
+|  |  |
+| --- | --- |
+| A |  |</script>
+</section>
+
+<section id="table preserves data beneath a synthetic header">
+<pre><table><tr><td></td><td>First</td></tr><tr><td>Second</td><td></td></tr></table></pre>
+<script type="text/x-markdown">
+|  |  |
+| --- | --- |
+|  | First |
+| Second |  |</script>
+</section>
+
+<section id="table uses thead even when header cells are td">
+<pre><table><thead><tr><td></td><td>Label</td></tr></thead><tbody><tr><td>A</td><td></td></tr></tbody></table></pre>
+<script type="text/x-markdown">
+|  | Label |
+| --- | --- |
+| A |  |</script>
+</section>
+
+<section id="table blank descendants retain their slots">
+<pre><table><tr><td>
+	 </td><td><strong></strong></td><td><p></p><div> </div></td><td><br></td><td><span hidden>hidden</span></td><td>End</td></tr></table></pre>
+<script type="text/x-markdown">
+|  |  |  |  |  |  |
+| --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  | End |</script>
+</section>
+
+<section id="table implied closing tags retain empty cells">
+<pre><table><tr><th>A<th>B<tr><td><td>49</pre>
+<script type="text/x-markdown">
+| A | B |
+| --- | --- |
+|  | 49 |</script>
+</section>
+
+<section id="table caption stays outside the grid">
+<pre><p>Before</p><table><caption><em>USD</em></caption><tr><th>Plan</th><th>Fee</th></tr><tr><td></td><td>49</td></tr></table><p>After</p></pre>
+<script type="text/x-markdown">
+Before
+
+_USD_
+
+| Plan | Fee |
+| --- | --- |
+|  | 49 |
+
+After</script>
+</section>
+
+<section id="table cell owns paragraph and break boundaries">
+<pre><table><tr><th>A</th><th>B</th></tr><tr><td><p>First</p><p><em>Second</em><br> Third</p></td><td><div></div></td></tr></table></pre>
+<script type="text/x-markdown">
+| A | B |
+| --- | --- |
+| First _Second_ Third |  |</script>
+</section>
+
+<section id="table keeps literal pipes inside formatted cells">
+<pre><table><tr><th>Text</th><th>Code</th></tr><tr><td><strong>A|B</strong></td><td><code>C|D</code></td></tr><tr><td><a href="https://example.org">猫|犬</a></td><td></td></tr></table></pre>
+<script type="text/x-markdown">
+| Text | Code |
+| --- | --- |
+| **A\|B** | `C\|D` |
+| [猫\|犬](https://example.org) |  |</script>
+</section>
+
+<section id="table stays on one line per row at narrow wrapping width">
+<meta name="soft-line-wrap" content="4">
+<pre><table><tr><th>A</th><th>B</th></tr><tr><td><strong>long words here</strong></td><td></td></tr></table></pre>
+<script type="text/x-markdown">
+| A | B |
+| --- | --- |
+| **long words here** |  |</script>
+</section>
+
+<section id="table widens header for later cells">
+<pre><table><tr><th>A</th></tr><tr><td>one</td><td></td><td>three</td></tr><tr><td>last</td></tr></table></pre>
+<script type="text/x-markdown">
+| A |  |  |
+| --- | --- | --- |
+| one |  | three |
+| last |</script>
+</section>
+
+<section id="table remains inside its blockquote">
+<pre><blockquote><table><tr><th>A</th><th>B</th></tr><tr><td></td><td>49</td></tr></table><p>After</p></blockquote></pre>
+<script type="text/x-markdown">
+> | A | B |
+> | --- | --- |
+> |  | 49 |
+>
+> After</script>
+</section>
+
+<section id="table remains inside its list item">
+<pre><ul><li><table><tr><th>A</th><th>B</th></tr><tr><td></td><td>49</td></tr></table></li><li>After</li></ul></pre>
+<script type="text/x-markdown">
+ * | A | B |
+   | --- | --- |
+   |  | 49 |
+ * After</script>
+</section>
+
+<section id="empty table does not produce a synthetic row">
+<pre><p>Before</p><table></table><p>After</p></pre>
+<script type="text/x-markdown">
+Before
+
+After</script>
+</section>
+
+<section id="caption survives without rows">
+<pre><table><caption>USD</caption></table><p>After</p></pre>
+<script type="text/x-markdown">
+USD
+
+After</script>
+</section>
+
+<section id="stray list items stay in their cell">
+<pre><table><tr><td><li>item</li></td><td></td><td>value</td></tr></table><p>After</p></pre>
+<script type="text/x-markdown">
+|  |  |  |
+| --- | --- | --- |
+| item |  | value |
+
+After</script>
+</section>
+
+<section id="stray list item inside a quoted cell">
+<pre><table><tr><td><blockquote><li>quoted</li></blockquote></td><td>value</td></tr></table><p>After</p></pre>
+<script type="text/x-markdown">
+|  |  |
+| --- | --- |
+|  | value |
+
+> quoted
+
+After</script>
+</section>
