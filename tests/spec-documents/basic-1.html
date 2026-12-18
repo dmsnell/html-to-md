@@ -106,9 +106,9 @@ Three</script>
 <section id="basic pre">
 <pre><pre>spaces   preserved</pre></pre>
 <script type="text/x-markdown">
-    ```
-    spaces   preserved
-    ```
+```
+spaces   preserved
+```
 </script>
 </section>
 
@@ -121,17 +121,17 @@ Three</script>
 <script type="text/x-markdown">
 Before Pre
 
-    ```
-    In
-     Pre
-    ```
+```
+In
+ Pre
+```
 
 After Pre
 
-    ```
-    End
-     Pre
-    ```
+```
+End
+ Pre
+```
 </script>
 </section>
 
@@ -150,9 +150,9 @@ console.log( 'h4x0r5' );
 <script type="text/x-markdown">
 Example:
 
-    ```
-    console.log( 'h4x0r5' );
-    ```
+```
+console.log( 'h4x0r5' );
+```
 </script>
 </section>
 
@@ -165,14 +165,37 @@ Example:
 go() -> ok.
 </code></pre></pre>
 <script type="text/x-markdown">
-    ```erlang
-    -module(test).
+```erlang
+-module(test).
 
-    -export([go/0]).
+-export([go/0]).
 
-    go() -> ok.
-    ```
+go() -> ok.
+```
 </script>
+</section>
+
+<section id="quoted code with tab before literal fence">
+<pre><blockquote><pre>first
+	```
+last</pre></blockquote></pre>
+<script type="text/x-markdown">
+> ````
+> first
+> 	```
+> last
+> ````
+> </script>
+</section>
+
+<section id="backtick in code language">
+<pre><pre><code class="language-a`b">echo 1;</code></pre><p>After</p></pre>
+<script type="text/x-markdown">
+```
+echo 1;
+```
+
+After</script>
 </section>
 
 <section id="simple HR between paragraphs">

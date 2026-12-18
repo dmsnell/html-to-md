@@ -42,7 +42,7 @@ class TextArrivalTest extends TestCase {
 			'whitespace alone' => array( 'A<b>&#32;</b>B', 'A B' ),
 			'empty scope' => array( $link . " \n <em></em> </a>", '' ),
 			'ordinary and nonbreaking spaces' => array( '<b>one</b>&#32;<i>two</i>&nbsp;', "**one** _two_\u{a0}" ),
-			'preformatted indentation' => array( "<pre>\n    a<br>  b</pre>", "    ```\n        a\n      b\n    ```\n" ),
+			'preformatted indentation' => array( "<pre>\n    a<br>  b</pre>", "```\n    a\n  b\n```\n" ),
 			'decorative inline image' => array( 'A<b><img src="/x"></b>B', 'AB' ),
 			'decorative image before text' => array( $link . '<img src="/x"></a>B', 'B' ),
 			'linked image without alt' => array( $link . '<img src="/x"></a>', '[![](/x)](https://example.org)' ),

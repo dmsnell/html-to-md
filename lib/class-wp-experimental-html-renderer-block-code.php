@@ -78,28 +78,54 @@ class WP_Experimental_HTML_Renderer_Block_Code extends WP_Experimental_HTML_Rend
 			return '';
 		}
 
-		$previous_indent = $options->indent;
-		$options->indent[] = '    ';
+		$indent       = \implode( '', $options->indent );
+		$slug         = $this->language ?? $this->language_fallback ?? '';
+		$fence_length = 3;
+		$buffer       = '';
 
-		$slug                    = $this->language ?? $this->language_fallback ?? '';
-		$indent                  = \implode( '', $options->indent );
-		$indent_length           = \mb_strwidth( $indent );
-		$soft_limit              = $options->soft_line_wrap;
-		$options->soft_line_wrap = \max( 1, $soft_limit - $indent_length );
+		/*
+		 * Prevent a backtick in the language slug from invalidating the fence opening.
+		 *
+		 * Example:
+		 *
+		 *     <pre class="language-```">...</pre>
+		 */
+		if ( \str_contains( $slug, '`' ) ) {
+			$slug = '';
+		}
 
-		$prefix = "{$indent}```{$slug}\n";
-		$buffer = '';
-		foreach ( \explode( "\n", $this->code->raw_buffer() ) as $line ) {
+		// Character references can introduce carriage returns after HTML newline normalization.
+		$code = \str_replace( array( "\r\n", "\r" ), "\n", $this->code->raw_buffer() );
+		foreach ( \explode( "\n", $code ) as $line ) {
+			/*
+			 * Keep both fences longer than any run of backticks that could
+			 * close the block. A closing fence allows up to three columns of
+			 * indentation and only spaces or tabs after the backticks.
+			 *
+			 *     <pre>first<br>   ```<br>last</pre>   3 spaces → enclose with ````
+			 *     <pre>first<br>    ```<br>last</pre>  4 spaces → enclose with ```
+			 *
+			 * Tab stops are four columns apart. A tab spans four columns
+			 * at the start of a line, two after a "> " quote prefix, and
+			 * one after a three-space list prefix.
+			 *
+			 * Containers add their prefixes later, so count each tab as one
+			 * column here. At worst this makes the fences longer than needed.
+			 */
+			$start = \strspn( $line, " \t", 0, 3 );
+			$ticks = \strspn( $line, '`', $start );
+			$end   = $start + $ticks;
+			if ( $ticks >= $fence_length && \strspn( $line, " \t", $end ) === \strlen( $line ) - $end ) {
+				$fence_length = $ticks + 1;
+			}
+
 			$chunk             = "{$indent}{$line}\n";
 			$is_all_whitespace = \strspn( $chunk, " \t\f\r\n" ) === \strlen( $chunk );
 			$buffer           .= $is_all_whitespace ? "\n" : $chunk;
 		}
 		$buffer = \trim( $buffer, "\n" );
-		$suffix = "\n{$indent}```\n";
-
-		$options->soft_line_wrap = $soft_limit;
-		$options->indent         = $previous_indent;
-		return "{$prefix}{$buffer}{$suffix}";
+		$fence  = \str_repeat( '`', $fence_length );
+		return "{$indent}{$fence}{$slug}\n{$buffer}\n{$indent}{$fence}\n";
 	}
 
 	public function is_empty(): bool {
