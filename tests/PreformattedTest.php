@@ -242,7 +242,7 @@ class PreformattedTest extends TestCase {
 			),
 			'quoted code keeps its lines after a table' => array(
 				'<table><tr><th>A<th>B<tr><td><blockquote><pre>first<br>second</pre></blockquote><td>49</table><p>After</p>',
-				"| A | B |\n| --- | --- |\n|  | 49 |\n\n> ```\n> first\n> second\n> ```\n> \n\nAfter",
+				"| A   | B |\n| --- | --- |\n|     | 49 |\n\n> ```\n> first\n> second\n> ```\n> \n\nAfter",
 			),
 		);
 	}

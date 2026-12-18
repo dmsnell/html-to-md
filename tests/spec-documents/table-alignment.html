@@ -1,0 +1,64 @@
+<section id="table syntax alignment measures escaped inline syntax">
+<meta name="display-mode" content="syntax">
+<meta name="soft-line-wrap" content="4">
+<pre><table><tr><th>Text<th>Code<th>Value<tr><td><b><em>a*b_c</em></b><td><code>a | b</code><td>x<tr><td>猫犬<td><code>a\|b</code><td>tail</table></pre>
+<script type="text/x-markdown">
+| Text          | Code     | Value |
+| ---           | ---      | --- |
+| **_a\*b\_c_** | `a \| b` | x |
+| 猫犬          | `a\\|b`  | tail |</script>
+</section>
+
+<section id="table presentation alignment measures escaped inline syntax">
+<meta name="display-mode" content="presentation">
+<meta name="soft-line-wrap" content="4">
+<pre><table><tr><th>Text<th>Code<th>Value<tr><td><b><em>a*b_c</em></b><td><code>a | b</code><td>x<tr><td>猫犬<td><code>a\|b</code><td>tail</table></pre>
+<script type="text/x-markdown">
+| Text          | Code     | Value |
+| ---           | ---      | --- |
+| **_a＊b＿c_** | `a \| b` | x |
+| 猫犬          | `a\\|b`  | tail |</script>
+</section>
+
+<section id="table Unicode width retains complete characters">
+<pre><table><tr><th>Language<th>Text<th>Value<tr><td>日本語<td>👩‍💻<td>x<tr><td>English<td>é<td>tail</table></pre>
+<script type="text/x-markdown">
+| Language | Text  | Value |
+| ---      | ---   | --- |
+| 日本語   | 👩‍💻 | x |
+| English  | é    | tail |</script>
+</section>
+
+<section id="table leaves a wide final column unpadded">
+<meta name="soft-line-wrap" content="4">
+<pre><table><tr><th>Key<th>Notes<tr><td>A<td>A long final cell whose words remain together even at a narrow wrapping limit.<tr><td>Longer<td>x</table></pre>
+<script type="text/x-markdown">
+| Key    | Notes |
+| ---    | --- |
+| A      | A long final cell whose words remain together even at a narrow wrapping limit. |
+| Longer | x |</script>
+</section>
+
+<section id="table alignment handles a 31 space gap">
+<pre><table><tr><th>hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh<th>Middle<th>Last<tr><td>x<td>m<td>end</table></pre>
+<script type="text/x-markdown">
+| hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh | Middle | Last |
+| ---                              | ---    | --- |
+| x                                | m      | end |</script>
+</section>
+
+<section id="table alignment handles a 32 space gap">
+<pre><table><tr><th>hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh<th>Middle<th>Last<tr><td>x<td>m<td>end</table></pre>
+<script type="text/x-markdown">
+| hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh | Middle | Last |
+| ---                               | ---    | --- |
+| x                                 | m      | end |</script>
+</section>
+
+<section id="table alignment handles a 33 space gap">
+<pre><table><tr><th>hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh<th>Middle<th>Last<tr><td>x<td>m<td>end</table></pre>
+<script type="text/x-markdown">
+| hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh | Middle | Last |
+| ---                                | ---    | --- |
+| x | m | end |</script>
+</section>

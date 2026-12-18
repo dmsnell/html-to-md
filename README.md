@@ -94,7 +94,17 @@ the table closes so it can widen the header to fit the longest row.
 Captions precede the table. Paragraphs and line breaks within a cell become spaces.
 Blocks that need their own lines, such as fenced code, follow the table in source
 order. Their original cell positions cannot be recovered from the Markdown.
-Column alignment, merged cells and multiple header rows are unsupported.
+
+Both display modes align interior pipes with spaces. The converter measures the
+serialized Markdown with `mb_strwidth()`, including escaped pipes and link URLs.
+The widest cell in each column sets its width, with a minimum of three for the
+delimiter row. If a gap needs more than 32 extra spaces, the rest of that row
+stays compact. The last cell receives no extra padding. This costs one width
+per column in addition to the serialized rows and the current cell.
+
+Rows stay on one physical line even beyond the wrapping limit. A new line could
+start another row. Combining marks and emoji sequences may occupy different
+widths in an editor. Merged cells and multiple header rows remain unsupported.
 
 #### Streaming output
 
