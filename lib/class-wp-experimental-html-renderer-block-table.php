@@ -62,7 +62,15 @@ class WP_Experimental_HTML_Renderer_Block_Table extends WP_Experimental_HTML_Ren
 			if ( '' !== $this->cell ) {
 				$this->cell .= ' ';
 			}
-			$this->cell .= \preg_replace( '/[\r\n][\r\n \t]*/', ' ', $text );
+
+			/*
+			 * Replace each line break with one space. The next space or
+			 * break may be significant inside an inline code span.
+			 *
+			 *     <td><code>a<br>  b</code></td> → | `a  b` |
+			 *     <td><code>a<br><br>b</code></td> → | `a  b` |
+			 */
+			$this->cell .= \preg_replace( '/\r\n|[\r\n]/', ' ', $text );
 		}
 	}
 

@@ -77,9 +77,17 @@ After</script>
 <section id="table cell owns paragraph and break boundaries">
 <pre><table><tr><th>A</th><th>B</th></tr><tr><td><p>First</p><p><em>Second</em><br> Third</p></td><td><div></div></td></tr></table></pre>
 <script type="text/x-markdown">
-| A                    | B |
-| ---                  | --- |
-| First _Second_ Third |  |</script>
+| A                     | B |
+| ---                   | --- |
+| First _Second_  Third |  |</script>
+</section>
+
+<section id="table preserves spaces and consecutive breaks in inline code">
+<pre><table><tr><th>Space</th><th>Breaks</th></tr><tr><td><code>a<br>  b</code></td><td><code>c<br><br>d</code></td></tr></table></pre>
+<script type="text/x-markdown">
+| Space  | Breaks |
+| ---    | --- |
+| `a  b` | `c  d` |</script>
 </section>
 
 <section id="table keeps literal pipes inside formatted cells">
